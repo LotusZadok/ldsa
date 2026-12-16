@@ -1,111 +1,129 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LDSA bitácora</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--mute:light-dark(#5a6b80,#93a4b8);--line:light-dark(#d9e2ec,#22344a);--sky:#4fb3e8;--or:#ff7a1a;--warn:light-dark(#b34700,#ff9a4d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin:auto;padding:0 20px}
-header{background:var(--sky);color:#10223a}
-header .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center;padding-block:32px}
-.seal{width:140px;height:140px;display:block}
-h1,h2,#cuenta{font-family:'Big Shoulders Display',Impact,sans-serif;line-height:1.05;margin:0}
-h1{font-size:52px;font-weight:900}
-h2{font-size:34px;font-weight:700;margin-bottom:14px}
-header p{margin:4px 0 14px;font-weight:600}
-header label{font-size:14px;display:flex;gap:8px;align-items:center;max-width:280px}
-header input{background:#fff;color:#10223a;border:0!important}
-#next{background:#10223a;color:#fff;padding:22px 24px;border-radius:6px}
-#next small{color:#b8c7d8}
-#cuenta{font-size:52px;font-weight:900;color:var(--or)}
-#next a{color:#fff}
-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;padding-block:36px 80px}
-@media(max-width:860px){header .wrap,main{grid-template-columns:minmax(0,1fr)}.seal{width:96px;height:96px}}
-form{display:grid;gap:10px;margin-bottom:24px}
-.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 150px}
-input,textarea,button{font:inherit;font-size:16px;color:inherit}
-input:not([type=checkbox]),textarea{min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);width:100%}
-input[type=file]{padding:9px 0;border:0!important}
-textarea{min-height:110px;resize:vertical}
-button{min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
-button:disabled{opacity:.5}
-:focus-visible{outline:3px solid var(--warn);outline-offset:2px}header :focus-visible{outline-color:#10223a}
+html{background:#d6e6f5}
+body{margin:0;min-height:100vh;color:#000;font:15px/1.5 Tahoma,Verdana,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:40px;
+ background:#d6e6f5 linear-gradient(180deg,#1b5aa3 0,#1b5aa3 230px,#5f9cd6 520px,#d6e6f5 900px) no-repeat}
+.wrap{max-width:1180px;margin:auto;padding:0 16px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:26px 30px;color:#fff}
+.seal{width:110px;height:110px;flex:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+h1{margin:0;font:900 clamp(56px,10vw,88px)/1 "Arial Black",Impact,sans-serif;font-style:italic;letter-spacing:-2px;
+ background:linear-gradient(#fff36b,#ffb300 55%,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(3px 3px 0 #0b2e5c)}
+header p{margin:2px 0 12px;font-size:18px;font-weight:bold;text-shadow:0 1px 2px #000}
+header p small{font-weight:normal;font-size:14px;color:#dbe9f8}
+header label{display:flex;gap:8px;align-items:center;font-weight:bold;text-shadow:0 1px 2px #000}
+header input{max-width:200px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+aside{display:grid;gap:22px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.seal{width:80px;height:80px}}
+.win{background:#fff;border:1px solid #1d4f8a;border-radius:7px 7px 2px 2px;box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;color:#fff;font-weight:bold;font-size:14px;text-shadow:0 1px 2px #000;
+ background:linear-gradient(#6aa6e0,#3d7fc4 48%,#2a68ad 50%,#3b80c9)}
+.bar h2{font:inherit;margin:0;flex:1}
+.ctl{display:flex;gap:2px}.ctl i{width:26px;height:18px;border:1px solid #1d4f8a;border-radius:3px;background:linear-gradient(#e9f2fb,#a9c8e8);display:block}
+.ctl i:last-child{width:42px;background:linear-gradient(#f3a08c,#d24726 50%,#c0391b)}
+.body{padding:14px}
+form{display:grid;gap:8px;margin-bottom:14px;padding:10px;background:#f0f0f0;border:1px solid #ccc}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 150px}
+input,textarea,button{font:inherit;font-size:16px;color:#000}
+input:not([type=checkbox]),textarea{min-height:36px;padding:5px 8px;border:1px solid #7a7a7a;border-top-color:#5a5a5a;background:#fff;width:100%;border-radius:2px}
+input[type=file]{border:0!important;padding:4px 0;background:none!important}
+textarea{min-height:100px;resize:vertical}
+button{min-height:36px;padding:0 18px;border:1px solid #707070;border-radius:3px;cursor:pointer;background:linear-gradient(#f6f6f6,#e8e8e8 50%,#dcdcdc 51%,#cfcfcf)}
+button:hover{border-color:#3c7fb1;background:linear-gradient(#eaf6fd,#d9f0fc 50%,#bee6fd 51%,#a7d9f5)}
+button:active{background:linear-gradient(#c4e5f6,#98d1ef)}
+button:disabled{color:#6d6d6d}
+:focus-visible{outline:2px dotted #000;outline-offset:2px}
+input:focus,textarea:focus{border-color:#3399ff;outline:1px solid #3399ff}
+a{color:#0645ad}a:visited{color:#551a8b}
 ol,ul{list-style:none;margin:0;padding:0}
-#entries li{border-top:2px solid var(--ink);padding:12px 0 22px}
-.meta{display:flex;gap:8px;align-items:center;color:var(--mute)}.meta b{color:var(--ink)}
-.x{margin-inline-start:auto;background:none;color:var(--mute);min-width:44px;padding:0 8px;font-weight:400}
-.x.arm{color:var(--warn);font-weight:600}
+#entries li{border-bottom:1px dashed #9a9a9a;padding:10px 0 14px}
+.meta{display:flex;gap:6px;align-items:center;color:#333}.meta b{color:#1b4f8c}
+.x{margin-inline-start:auto;min-height:28px;padding:0 9px;font-size:14px}
+.x.arm{color:#fff;border-color:#8b1a0a;background:linear-gradient(#e8735b,#c0391b)}
 #entries p{white-space:pre-wrap;margin:4px 0 0;max-width:70ch}
-.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.files img{height:120px;width:auto;max-width:100%;border-radius:4px;display:block}
-.doc{border:1px solid var(--line);padding:8px 12px;border-radius:4px;color:inherit;overflow-wrap:anywhere}
-aside section+section{margin-top:44px}
-#goals li,#meets li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-#goals label{display:flex;gap:10px;align-items:center;flex:1 1 60%;min-height:44px}
-#goals input{width:22px;height:22px;accent-color:var(--warn);flex:none}
-#goals small{flex-basis:100%;padding-inline-start:32px}
+.files{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.files img{height:110px;width:auto;max-width:100%;display:block;padding:4px;background:#fff;border:1px solid #999;box-shadow:2px 2px 0 #ccc}
+.doc{padding:6px 10px;border:1px solid #999;background:#ffffe1;overflow-wrap:anywhere}
+#goals li,#meets li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed #9a9a9a}
+#goals label{display:flex;gap:8px;align-items:center;flex:1 1 60%;min-height:36px}
+#goals input{width:18px;height:18px;flex:none}
+#goals small{flex-basis:100%;padding-inline-start:26px}
 #meets span{flex:1 1 40%}
-#meets a{color:inherit;font-size:14px}
-.done span{text-decoration:line-through;color:var(--mute)}
-.late small{color:var(--warn);font-weight:600}
-small{color:var(--mute);font-size:14px}
-.past,.past b{color:var(--mute)}
-.empty{color:var(--mute);border:0!important}
-#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;font-size:14px;margin:0;max-width:90vw}
-#msg:empty{display:none}
+#meets a{font-size:14px}
+small{color:#444;font-size:13px}
+.done span{text-decoration:line-through;color:#555}
+.late small{color:#b00000;font-weight:bold}
+.past,.past b{color:#555}
+.empty{color:#555;font-style:italic;border:0!important}
+.lcd{background:#0a140a;color:#7dff6b;font:bold clamp(30px,6vw,44px)/1.1 "Courier New",monospace;padding:10px 14px;border:3px inset #888;text-shadow:0 0 6px #3f3}
+#ncuando{font-weight:bold;margin-top:10px}
+.status{position:fixed;inset:auto 0 0 0;display:flex;gap:16px;padding:4px 12px;font-size:13px;background:linear-gradient(#f4f4f4,#dcdcdc);border-top:1px solid #a0a0a0}
+#msg{margin:0;flex:1}#msg:empty::before{content:"Listo."}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="wrap">
  <svg class="seal" viewBox="0 0 200 200" role="img" aria-label="Sello LDSA">
-  <defs><path id="arc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
-  <circle cx="100" cy="100" r="96" fill="#10223a"/><circle cx="100" cy="100" r="58" fill="none" stroke="#4fb3e8" stroke-width="2"/>
-  <text fill="#fff" font-family="Inter,sans-serif" font-weight="600" font-size="15" letter-spacing="2.4"><textPath href="#arc">LIGA DE SABIOS ANÓNIMOS · DESDE DISCORD ·</textPath></text>
-  <text x="100" y="114" text-anchor="middle" fill="#ff7a1a" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="900" font-size="46">LDSA</text>
+  <defs><path id="arc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff36b"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs>
+  <circle cx="100" cy="100" r="96" fill="#0b2e5c" stroke="url(#g)" stroke-width="6"/><circle cx="100" cy="100" r="58" fill="none" stroke="#6aa6e0" stroke-width="2"/>
+  <text fill="#fff" font-family="Tahoma,sans-serif" font-weight="bold" font-size="15" letter-spacing="2.4"><textPath href="#arc">LIGA DE SABIOS ANÓNIMOS · DESDE DISCORD ·</textPath></text>
+  <text x="100" y="114" text-anchor="middle" fill="url(#g)" font-family="'Arial Black',Impact,sans-serif" font-style="italic" font-size="40">LDSA</text>
  </svg>
  <div>
   <h1>LDSA</h1>
-  <p>Liga de Sabios Anónimos <small style="color:#10223a">(o eso suponemos)</small></p>
-  <label for="quien">Soy <input id="quien" placeholder="tu nombre" autocomplete="nickname"></label>
- </div>
- <div id="next" aria-live="polite">
-  <small>Próxima reunión</small>
-  <div id="cuenta">—</div>
-  <div id="ncuando">Sin reunión agendada.</div>
-  <small id="npend"></small>
+  <p>Liga de Sabios Anónimos <small>(o eso suponemos)</small></p>
+  <label for="quien">Soy: <input id="quien" placeholder="tu nombre" autocomplete="nickname"></label>
  </div>
 </div></header>
 
 <main class="wrap">
- <section>
-  <h2>Bitácora</h2>
-  <form id="fe">
-   <textarea id="etexto" required placeholder="Qué se habló, qué se decidió, qué se logró…"></textarea>
-   <div class="row"><input type="date" id="efecha" aria-label="Fecha"><input type="file" id="efiles" multiple accept="image/*,.pdf,.txt,.md,.csv" aria-label="Evidencias"></div>
-   <div><button>Guardar entrada</button></div>
-  </form>
-  <ol id="entries"><li class="empty">Cargando…</li></ol>
+ <section class="win">
+  <div class="bar"><h2>Bitácora.txt - Bloc de notas</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="body">
+   <form id="fe">
+    <textarea id="etexto" required placeholder="Qué se habló, qué se decidió, qué se logró…"></textarea>
+    <div class="row"><input type="date" id="efecha" aria-label="Fecha"><input type="file" id="efiles" multiple accept="image/*,.pdf,.txt,.md,.csv" aria-label="Evidencias"></div>
+    <div><button>Guardar entrada</button></div>
+   </form>
+   <ol id="entries"><li class="empty">Cargando…</li></ol>
+  </div>
  </section>
  <aside>
-  <section>
-   <h2>Objetivos</h2>
-   <form id="fg">
-    <input id="gtexto" required placeholder="Objetivo para la próxima reunión">
-    <div class="row"><input id="gquien" placeholder="Responsable"><input type="date" id="gpara" aria-label="Para cuándo"><button>Añadir</button></div>
-   </form>
-   <ul id="goals"></ul>
+  <section class="win" aria-live="polite">
+   <div class="bar"><h2>Próxima reunión</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
+   <div class="body">
+    <div class="lcd" id="cuenta">--:--</div>
+    <div id="ncuando">Sin reunión agendada.</div>
+    <small id="npend"></small>
+   </div>
   </section>
-  <section>
-   <h2>Reuniones</h2>
-   <form id="fm">
-    <div class="row"><input type="datetime-local" id="mcuando" required aria-label="Fecha y hora"><input id="mtema" placeholder="Tema (opcional)"></div>
-    <div><button>Agendar</button></div>
-   </form>
-   <ul id="meets"></ul>
+  <section class="win">
+   <div class="bar"><h2>Objetivos</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
+   <div class="body">
+    <form id="fg">
+     <input id="gtexto" required placeholder="Objetivo para la próxima reunión">
+     <div class="row"><input id="gquien" placeholder="Responsable"><input type="date" id="gpara" aria-label="Para cuándo"><button>Añadir</button></div>
+    </form>
+    <ul id="goals"></ul>
+   </div>
+  </section>
+  <section class="win">
+   <div class="bar"><h2>Reuniones - Calendario</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
+   <div class="body">
+    <form id="fm">
+     <div class="row"><input type="datetime-local" id="mcuando" required aria-label="Fecha y hora"><input id="mtema" placeholder="Tema (opcional)"></div>
+     <div><button>Agendar</button></div>
+    </form>
+    <ul id="meets"></ul>
+   </div>
   </section>
  </aside>
 </main>
-<p id="msg" role="status"></p>
+<div class="status"><p id="msg" role="status"></p><span>Mejor visto en 1024×768</span></div>
 
 <script>
 {
@@ -141,7 +159,7 @@ const upcoming=()=>S.meetings.filter(m=>new Date(m.cuando)>Date.now()-2*36e5).so
 
 function renderNext(){
  const n=upcoming()[0],pend=S.goals.filter(g=>!g.hecho).length;
- if(!n){$('cuenta').textContent='—';$('ncuando').textContent='Sin reunión agendada.';$('npend').textContent='';return}
+ if(!n){$('cuenta').textContent='--:--';$('ncuando').textContent='Sin reunión agendada.';$('npend').textContent='';return}
  const d=new Date(n.cuando)-Date.now(),dd=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5),mi=Math.floor(d%36e5/6e4);
  $('cuenta').textContent=d<=0?'Ahora':dd?`En ${dd} d ${h} h`:h?`En ${h} h ${mi} min`:`En ${mi} min`;
  $('ncuando').textContent=fD(n.cuando)+', '+fT(n.cuando)+(n.tema?' · '+n.tema:'');

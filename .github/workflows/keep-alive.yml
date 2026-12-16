@@ -1,0 +1,10 @@
+# Supabase gratis pausa el proyecto tras 7 días sin uso; esto lo mantiene despierto.
+name: keep-alive
+on:
+  schedule: [{cron: '0 12 */3 * *'}]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sf "https://nopnsiauqnakxqltzcls.supabase.co/rest/v1/ldsa_meetings?select=id&limit=1" -H "apikey: sb_publishable_ZWWlpewVkXPjkO8XEuhmrw_4qe44mTL"

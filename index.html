@@ -15,7 +15,7 @@ h1{margin:0;font:900 clamp(56px,10vw,88px)/1 "Arial Black",Impact,sans-serif;fon
  filter:drop-shadow(3px 3px 0 #0b2e5c)}
 h1{margin-bottom:12px}
 header label{display:flex;gap:8px;align-items:center;font-weight:bold;text-shadow:0 1px 2px #000}
-header input{max-width:200px}
+header select{max-width:200px}
 main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
 aside{display:grid;gap:22px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.seal{width:80px;height:80px}}
@@ -28,8 +28,8 @@ aside{display:grid;gap:22px}
 .body{padding:14px}
 form{display:grid;gap:8px;margin-bottom:14px;padding:10px;background:#f0f0f0;border:1px solid #ccc}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 150px}
-input,textarea,button{font:inherit;font-size:16px;color:#000}
-input:not([type=checkbox]),textarea{min-height:36px;padding:5px 8px;border:1px solid #7a7a7a;border-top-color:#5a5a5a;background:#fff;width:100%;border-radius:2px}
+input,select,textarea,button{font:inherit;font-size:16px;color:#000}
+input:not([type=checkbox]),select,textarea{min-height:36px;padding:5px 8px;border:1px solid #7a7a7a;border-top-color:#5a5a5a;background:#fff;width:100%;border-radius:2px}
 input[type=file]{border:0!important;padding:4px 0;background:none!important}
 textarea{min-height:100px;resize:vertical}
 button{min-height:36px;padding:0 18px;border:1px solid #707070;border-radius:3px;cursor:pointer;background:linear-gradient(#f6f6f6,#e8e8e8 50%,#dcdcdc 51%,#cfcfcf)}
@@ -37,7 +37,7 @@ button:hover{border-color:#3c7fb1;background:linear-gradient(#eaf6fd,#d9f0fc 50%
 button:active{background:linear-gradient(#c4e5f6,#98d1ef)}
 button:disabled{color:#6d6d6d}
 :focus-visible{outline:2px dotted #000;outline-offset:2px}
-input:focus,textarea:focus{border-color:#3399ff;outline:1px solid #3399ff}
+input:focus,select:focus,textarea:focus{border-color:#3399ff;outline:1px solid #3399ff}
 a{color:#0645ad}a:visited{color:#551a8b}
 ol,ul{list-style:none;margin:0;padding:0}
 #entries li{border-bottom:1px dashed #9a9a9a;padding:10px 0 14px}
@@ -74,7 +74,7 @@ small{color:#444;font-size:13px}
  </svg>
  <div>
   <h1>LDSA</h1>
-  <label for="quien">Soy: <input id="quien" placeholder="tu nombre" autocomplete="nickname"></label>
+  <label for="quien">Soy: <select id="quien"><option value="">¿quién eres?</option><option>Lotus</option><option>Gyttan</option><option>Ingrid</option></select></label>
  </div>
 </div></header>
 
@@ -104,7 +104,7 @@ small{color:#444;font-size:13px}
    <div class="body">
     <form id="fg">
      <input id="gtexto" required placeholder="Objetivo para la próxima reunión">
-     <div class="row"><input id="gquien" placeholder="Responsable"><input type="date" id="gpara" aria-label="Para cuándo"><button>Añadir</button></div>
+     <div class="row"><select id="gquien" aria-label="Responsable"><option value="">Responsable: yo</option><option>Lotus</option><option>Gyttan</option><option>Ingrid</option><option>Todos</option></select><input type="date" id="gpara" aria-label="Para cuándo"><button>Añadir</button></div>
     </form>
     <ul id="goals"></ul>
    </div>

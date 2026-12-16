@@ -61,8 +61,7 @@ small{color:#444;font-size:13px}
 .empty{color:#555;font-style:italic;border:0!important}
 .lcd{background:#0a140a;color:#7dff6b;font:bold clamp(30px,6vw,44px)/1.1 "Courier New",monospace;padding:10px 14px;border:3px inset #888;text-shadow:0 0 6px #3f3}
 #ncuando{font-weight:bold;margin-top:10px}
-.status{position:fixed;inset:auto 0 0 0;display:flex;gap:16px;padding:4px 12px;font-size:13px;background:linear-gradient(#f4f4f4,#dcdcdc);border-top:1px solid #a0a0a0}
-#msg{margin:0;flex:1}#msg:empty::before{content:"Listo."}
+#msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);margin:0;max-width:90vw;padding:6px 14px;font-size:14px;background:#ffffe1;border:1px solid #000;box-shadow:2px 2px 4px rgba(0,0,0,.3)}#msg:empty{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="wrap">
@@ -121,7 +120,7 @@ small{color:#444;font-size:13px}
   </section>
  </aside>
 </main>
-<div class="status"><p id="msg" role="status"></p><span>Mejor visto en 1024×768</span></div>
+<p id="msg" role="status"></p>
 
 <script>
 {

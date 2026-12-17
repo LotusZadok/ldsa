@@ -40,20 +40,52 @@ button:disabled{color:#6d6d6d}
 input:focus,select:focus,textarea:focus{border-color:#3399ff;outline:1px solid #3399ff}
 a{color:#0645ad}a:visited{color:#551a8b}
 ol,ul{list-style:none;margin:0;padding:0}
-#entries li{border-bottom:1px dashed #9a9a9a;padding:10px 0 14px}
-.meta{display:flex;gap:6px;align-items:center;color:#333}.meta b{color:#1b4f8c}
 .x{margin-inline-start:auto;min-height:28px;padding:0 9px;font-size:14px}
 .x.arm{color:#fff;border-color:#8b1a0a;background:linear-gradient(#e8735b,#c0391b)}
-#entries p{white-space:pre-wrap;margin:4px 0 0;max-width:70ch}
-.files{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.files img{height:110px;width:auto;max-width:100%;display:block;padding:4px;background:#fff;border:1px solid #999;box-shadow:2px 2px 0 #ccc}
+#chat{position:relative}
+#entries{height:min(62vh,640px);overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;padding:10px;background:#f4f8fc;border:1px solid #7a7a7a}
+#entries li{width:fit-content;max-width:85%;margin:0 0 10px;padding:6px 10px;background:#fff;border:1px solid #a9bfd6;border-radius:3px}
+#entries li.yo{margin-inline-start:auto;background:#dcedfd;border-color:#6aa6e0}
+#entries li.dia{margin:14px auto 10px;padding:0 10px;border:0;background:none;color:#444;font-size:13px;font-weight:bold}
+#entries li.empty{background:none}
+#entries li.ver{outline:2px solid #ff8a00}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#444;font-size:13px}.meta b{color:#1b4f8c;font-size:14px}
+#entries p{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 0}
+#entries button,#adj button{min-height:30px;padding:0 9px;font-size:14px}
+#entries .cita{display:block;width:100%;margin-top:4px;padding:3px 8px;text-align:start;font-size:13px;background:#ffffe1;border:0;border-inline-start:3px solid #ff8a00;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc,.rs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#entries .rs button.yo{border-color:#1d4f8a;background:#cfe6fb}
+.menu{margin-inline-start:auto}
+.menu summary{list-style:none;cursor:pointer;padding:0 8px;min-height:24px;font-weight:bold}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open]{flex-basis:100%;order:9}
+.menu[open] summary{text-align:end}
+.files{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.files img{height:110px;width:auto;max-width:100%;object-fit:contain;display:block;padding:4px;background:#fff;border:1px solid #999;box-shadow:2px 2px 0 #ccc}
+.files figure{margin:0;width:340px;max-width:100%;font-size:13px;overflow-wrap:anywhere}
+.files video{display:block;width:100%;height:200px;background:#000}
 .doc{padding:6px 10px;border:1px solid #999;background:#ffffe1;overflow-wrap:anywhere}
-#goals li,#meets li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed #9a9a9a}
-#goals label{display:flex;gap:8px;align-items:center;flex:1 1 60%;min-height:36px}
-#goals input{width:18px;height:18px;flex:none}
-#goals small{flex-basis:100%;padding-inline-start:26px}
+#nuevos{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#fe{margin:10px 0 0}#fe.drag{outline:3px dashed #3c7fb1}
+#fe .row{flex-wrap:nowrap;align-items:end}#fe .row>*{flex:none}
+#fe .row>textarea{flex:1;width:auto;min-height:38px;max-height:180px;resize:none;field-sizing:content}
+#ctx{display:flex;gap:8px;align-items:center;font-size:14px}#ctx span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#adj{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}#adj span{padding:2px 2px 2px 8px;background:#ffffe1;border:1px solid #999;overflow-wrap:anywhere}
+#buscar{margin-bottom:8px}
+[hidden]{display:none!important}
+fieldset{margin:0;padding:4px 10px 8px;border:1px solid #aaa;display:flex;flex-wrap:wrap;gap:4px 16px}
+fieldset label{display:flex;gap:6px;align-items:center;min-height:30px}
+fieldset input{width:18px;height:18px}
+#hechos summary{cursor:pointer;padding:8px 0;color:#1b4f8c;font-weight:bold}
+dialog{padding:0;width:min(380px,92vw)}dialog::backdrop{background:rgba(11,46,92,.75)}
+dialog .body{display:grid;gap:10px}dialog p{margin:0}dialog button{min-height:46px;font-weight:bold}
+#goals li,#done li,#meets li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed #9a9a9a}
+#goals label,#done label{display:flex;gap:8px;align-items:center;flex:1 1 60%;min-height:36px}
+#goals input,#done input{width:18px;height:18px;flex:none}
+#goals small,#done small{flex-basis:100%;padding-inline-start:26px}
 #meets span{flex:1 1 40%}
 #meets a{font-size:14px}
+#meets small{flex-basis:100%}
 small{color:#444;font-size:13px}
 .done span{text-decoration:line-through;color:#555}
 .late small{color:#b00000;font-weight:bold}
@@ -73,7 +105,7 @@ small{color:#444;font-size:13px}
  </svg>
  <div>
   <h1>LDSA</h1>
-  <label for="quien">Soy: <select id="quien"><option value="">¿quién eres?</option><option>Potus</option><option>Yittan</option><option>Ingrid</option></select></label>
+  <label for="quien">Soy: <select id="quien"><option>Potus</option><option>Yittan</option><option>Ingrid</option></select></label>
  </div>
 </div></header>
 
@@ -81,12 +113,22 @@ small{color:#444;font-size:13px}
  <section class="win">
   <div class="bar"><h2>Bitácora.txt - Bloc de notas</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="body">
+   <input type="search" id="buscar" placeholder="Buscar en la bitácora…" aria-label="Buscar en la bitácora">
+   <div id="chat">
+    <ol id="entries" tabindex="0" aria-label="Mensajes"><li class="empty" data-k="vacio">Cargando…</li></ol>
+    <button type="button" id="nuevos" hidden>↓ Mensajes nuevos</button>
+   </div>
    <form id="fe">
-    <textarea id="etexto" required placeholder="Qué se habló, qué se decidió, qué se logró…"></textarea>
-    <div class="row"><input type="date" id="efecha" aria-label="Fecha"><input type="file" id="efiles" multiple accept="image/*,.pdf,.txt,.md,.csv" aria-label="Evidencias"></div>
-    <div><button>Guardar entrada</button></div>
+    <div id="ctx" hidden><span></span><button type="button" class="x" aria-label="Cancelar">×</button></div>
+    <div id="adj" hidden></div>
+    <div class="row">
+     <button type="button" id="clip" aria-label="Adjuntar fotos, videos o documentos" title="Adjuntar (también puedes pegar o arrastrar)">📎</button>
+     <input type="file" id="efiles" multiple accept="image/*,video/*,.pdf,.txt,.md,.csv" hidden>
+     <textarea id="etexto" rows="1" maxlength="10000" enterkeyhint="send" aria-label="Mensaje" placeholder="Escribe un mensaje…"></textarea>
+     <button>Enviar</button>
+    </div>
+    <small>Enter envía, Shift+Enter hace otra línea.</small>
    </form>
-   <ol id="entries"><li class="empty">Cargando…</li></ol>
   </div>
  </section>
  <aside>
@@ -103,23 +145,34 @@ small{color:#444;font-size:13px}
    <div class="body">
     <form id="fg">
      <input id="gtexto" required placeholder="Objetivo para la próxima reunión">
-     <div class="row"><select id="gquien" aria-label="Responsable"><option value="">Responsable: yo</option><option>Potus</option><option>Yittan</option><option>Ingrid</option><option>Todos</option></select><input type="date" id="gpara" aria-label="Para cuándo"><button>Añadir</button></div>
+     <div class="row"><select id="gquien" aria-label="Responsable"><option value="">Responsable: yo</option><option>Potus</option><option>Yittan</option><option>Ingrid</option><option value="Todos">Todos (uno a cada quien)</option></select><input type="date" id="gpara" aria-label="Para cuándo"><button>Añadir</button></div>
     </form>
     <ul id="goals"></ul>
+    <details id="hechos" hidden><summary></summary><ul id="done"></ul></details>
    </div>
   </section>
   <section class="win">
    <div class="bar"><h2>Reuniones - Calendario</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
    <div class="body">
     <form id="fm">
-     <div class="row"><input type="datetime-local" id="mcuando" required aria-label="Fecha y hora"><input id="mtema" placeholder="Tema (opcional)"></div>
-     <div><button>Agendar</button></div>
+     <div class="row"><input type="datetime-local" id="mcuando" required aria-label="Fecha y hora"></div>
+     <fieldset><legend>Recordar por correo</legend>
+      <label><input type="checkbox" name="aviso" value="1440" checked>1 día antes</label>
+      <label><input type="checkbox" name="aviso" value="180">3 horas antes</label>
+      <label><input type="checkbox" name="aviso" value="60" checked>1 hora antes</label>
+      <label><input type="checkbox" name="aviso" value="10">10 min antes</label>
+     </fieldset>
+     <div><button id="agendar">Agendar</button></div>
     </form>
     <ul id="meets"></ul>
    </div>
   </section>
  </aside>
 </main>
+<dialog id="yo" class="win" aria-labelledby="yot">
+ <div class="bar"><h2 id="yot">¿Quién eres?</h2></div>
+ <div class="body"><p>Elige tu nombre para entrar. Se recuerda en este dispositivo.</p></div>
+</dialog>
 <p id="msg" role="status"></p>
 
 <script>
@@ -133,82 +186,222 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const asDate=s=>new Date(s.length==10?s+'T12:00':s);
 const fD=s=>asDate(s).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
 const fT=s=>asDate(s).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
-const S={entries:[],goals:[],meetings:[]};
+const S={entries:[],goals:[],done:[],meetings:[]};
+const EQUIPO=[...$('quien').options].map(o=>o.value);
 let msgT;
 const say=(t,keep)=>{$('msg').textContent=t;clearTimeout(msgT);if(t&&!keep)msgT=setTimeout(()=>$('msg').textContent='',4000)};
-const quien=()=>$('quien').value.trim();
-try{$('quien').value=localStorage.getItem('ldsa-quien')||''}catch{}
-$('quien').addEventListener('change',()=>{try{localStorage.setItem('ldsa-quien',quien())}catch{}});
-$('efecha').value=today();
+const quien=()=>$('quien').value;
+// Sin cuentas: la identidad es de palabra. Lo que no es de nadie del equipo (datos viejos) lo puede tocar cualquiera.
+const mio=n=>n===quien()||!EQUIPO.includes(n);
+const soy=n=>{$('quien').value=n;try{localStorage.setItem('ldsa-quien',n)}catch{}$('yo').close();render()};
+const pedir=()=>{if(!quien()&&!$('yo').open)$('yo').showModal()};
+$('quien').value='';try{$('quien').value=localStorage.getItem('ldsa-quien')||''}catch{}
+$('quien').addEventListener('change',()=>soy(quien()));
+for(const n of EQUIPO){const b=document.createElement('button');b.textContent=n;b.onclick=()=>soy(n);$('yo').lastElementChild.append(b)}
+$('yo').addEventListener('close',pedir); // Esc no sirve para saltárselo
+pedir();
 
 const api=async(path,opt={})=>{
  const r=await fetch(SB+'/rest/v1/'+path,{...opt,headers:{apikey:KEY,'Content-Type':'application/json',...opt.headers}});
  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||'Error '+r.status);
  return r.status==200?r.json():null};
 const fileUrl=p=>SB+'/storage/v1/object/public/ldsa/'+p.split('/').map(encodeURIComponent).join('/');
+const PAG=50,MAX=50*1024*1024;
+let lim=PAG,seq=0,cargando=0,fallo=0,listo=0;
 async function load(){
- try{const [e,g,m]=await Promise.all(Object.values(T).map(t=>api(t+'?select=*')));Object.assign(S,{entries:e,goals:g,meetings:m});render()}
- catch(err){say('No se pudo cargar: '+err.message,1)}}
+ const n=++seq;cargando++;
+ const q=$('buscar').value.trim();
+ try{
+  const [e,g,h,m]=await Promise.all([
+   api(T.entries+`?select=*&order=creado.desc&limit=${lim}`+(q?'&texto=ilike.'+encodeURIComponent('*'+q+'*'):'')),
+   api(T.goals+'?select=*&hecho=is.false'),
+   api(T.goals+'?select=*&hecho=is.true&order=creado.desc&limit=20'),
+   api(T.meetings+'?select=*')]);
+  if(n!==seq)return;
+  if(fallo){fallo=0;say('')}
+  listo=1;Object.assign(S,{entries:e.reverse(),goals:g,done:h,meetings:m});render()}
+ catch(err){if(n===seq){fallo=1;say('No se pudo cargar: '+err.message,1)}}
+ finally{cargando--}}
 
+const num=m=>m.numero??(+/#(\d+)/.exec(m.tema||'')?.[1]||0);
+const titulo=m=>num(m)?'LDSA #'+num(m):m.tema||'Reunión semanal';
+const siguiente=()=>Math.max(0,...S.meetings.map(num))+1;
+const AV={1440:'1 día',180:'3 h',60:'1 h',10:'10 min'};
 const gcal=m=>{const a=new Date(m.cuando),b=new Date(+a+36e5),z=d=>d.toISOString().replace(/[-:]|\.\d+/g,'');
- return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('LDSA: '+(m.tema||'reunión semanal'))+'&dates='+z(a)+'/'+z(b)+'&details='+encodeURIComponent('En Discord.')};
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(titulo(m))+'&dates='+z(a)+'/'+z(b)+'&details='+encodeURIComponent('En Discord.')};
 const upcoming=()=>S.meetings.filter(m=>new Date(m.cuando)>Date.now()-2*36e5).sort((a,b)=>new Date(a.cuando)-new Date(b.cuando));
 
 function renderNext(){
- const n=upcoming()[0],pend=S.goals.filter(g=>!g.hecho).length;
+ const n=upcoming()[0],pend=S.goals.length;
  if(!n){$('cuenta').textContent='--:--';$('ncuando').textContent='Sin reunión agendada.';$('npend').textContent='';return}
  const d=new Date(n.cuando)-Date.now(),dd=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5),mi=Math.floor(d%36e5/6e4);
  $('cuenta').textContent=d<=0?'Ahora':dd?`En ${dd} d ${h} h`:h?`En ${h} h ${mi} min`:`En ${mi} min`;
- $('ncuando').textContent=fD(n.cuando)+', '+fT(n.cuando)+(n.tema?' · '+n.tema:'');
+ $('ncuando').textContent=titulo(n)+' · '+fD(n.cuando)+', '+fT(n.cuando);
  $('npend').textContent=pend?`${pend} objetivo${pend>1?'s':''} pendiente${pend>1?'s':''} antes de esa reunión.`:'Todos los objetivos están cumplidos.';
 }
+const del=(k,id)=>`<button type="button" class="x" data-del="${k}:${esc(id)}" aria-label="Borrar">×</button>`;
+const dia=s=>{const d=new Date(s);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const enlaces=s=>String(s).split(/(https?:\/\/[^\s<>"]+)/).map((p,i)=>i%2?`<a href="${esc(p)}" target="_blank" rel="noopener">${esc(p)}</a>`:esc(p)).join('');
+const archivo=f=>{const u=esc(fileUrl(f.path)),n=esc(f.name);
+ return /^image\//.test(f.type)?`<a href="${u}" target="_blank"><img src="${u}" alt="${n}" loading="lazy"></a>`
+ :/^video\//.test(f.type)?`<figure><video src="${u}#t=0.1" controls playsinline preload="metadata"></video><a href="${u}" target="_blank">${n}</a></figure>`
+ :`<a class="doc" href="${u}" target="_blank">${n}</a>`};
+const EMO=['👍','❤️','😂','🔥','✅'];
+function mensaje(e){
+ const id=esc(e.id),act=(x,t)=>`<button type="button" data-act="${x}" data-id="${id}">${t}</button>`;
+ const re=(em,t,c='')=>`<button type="button" data-re="${esc(em)}" data-id="${id}"${c}>${t}</button>`;
+ const rs=Object.entries(e.reacciones||{}).filter(([,q])=>q.length).map(([em,q])=>re(em,esc(em)+' '+q.length,` class="${q.includes(quien())?'yo':''}" title="${esc(q.join(', '))}"`)).join('');
+ return `<li class="${e.autor===quien()?'yo':''}"><div class="meta"><b>${esc(e.autor||'alguien')}</b><span>${esc(fT(e.creado))}${e.editado?' · editado':''}${e.fecha&&e.fecha!==dia(e.creado)?' · sobre el '+esc(fD(e.fecha)):''}</span>`
+ +`<details class="menu" name="menu"><summary aria-label="Opciones del mensaje">⋯</summary><div class="acc">${EMO.map(x=>re(x,x)).join('')}</div><div class="acc">${act('responder','Responder')}${e.texto?act('copiar','Copiar'):''}${mio(e.autor)?act('editar','Editar')+del('entries',e.id):''}</div></details></div>`
+ +(e.cita?`<button type="button" class="cita" data-act="ir" data-id="${esc(e.cita.id)}"><b>${esc(e.cita.autor)}:</b> ${esc(e.cita.texto)}</button>`:'')
+ +(e.texto?`<p>${enlaces(e.texto)}</p>`:'')
+ +(e.archivos?.length?`<div class="files">${e.archivos.map(archivo).join('')}</div>`:'')
+ +(rs?`<div class="rs">${rs}</div>`:'')+'</li>'}
+
+// Solo toca los mensajes que cambiaron: así no se corta un video cuando llega otro mensaje.
+function sync(ol,items){
+ const ks=new Set(items.map(i=>i[0])),old=new Map();
+ for(const n of [...ol.children])ks.has(n.dataset.k)?old.set(n.dataset.k,n):n.remove();
+ items.forEach(([k,html],i)=>{
+  let n=old.get(k);
+  if(n?._h!==html){const t=document.createElement('template');t.innerHTML=html;const m=t.content.firstElementChild;m.dataset.k=k;m._h=html;n?.replaceWith(m);n=m}
+  if(ol.children[i]!==n)ol.insertBefore(n,ol.children[i]||null)})}
+
+let alFondo=1,ultimo,viejos=0;
+const cerca=()=>{const o=$('entries');return o.scrollHeight-o.scrollTop-o.clientHeight<80};
+const fondo=()=>{$('entries').scrollTop=$('entries').scrollHeight;$('nuevos').hidden=true};
+function renderChat(){
+ const ol=$('entries'),pegado=alFondo||cerca(),alto=ol.scrollHeight,items=[];let d;
+ if(S.entries.length>=lim)items.push(['mas','<li class="dia"><button type="button" data-act="mas">Ver anteriores</button></li>']);
+ for(const e of S.entries){const x=dia(e.creado);if(x!==d)items.push(['d'+(d=x),`<li class="dia">${esc(fD(x))}</li>`]);items.push([e.id,mensaje(e)])}
+ if(!S.entries.length)items.push(['vacio',`<li class="empty">${$('buscar').value.trim()?'Nada coincide con la búsqueda.':'Aún no hay mensajes. Escriban lo de la última reunión.'}</li>`]);
+ sync(ol,items);
+ const u=S.entries.at(-1)?.id;
+ if(viejos)ol.scrollTop+=ol.scrollHeight-alto;
+ else if(pegado&&(alFondo||u!==ultimo))fondo();
+ else if(u!==ultimo)$('nuevos').hidden=false;
+ ultimo=u;alFondo=viejos=0}
+
+const objetivo=g=>{const late=!g.hecho&&g.para&&g.para<today(),m=mio(g.quien);
+ return `<li class="${g.hecho?'done':late?'late':''}"><label${m?'':` title="Solo ${esc(g.quien)} puede tacharlo"`}><input type="checkbox" data-g="${esc(g.id)}"${g.hecho?' checked':''}${m?'':' disabled'}><span>${esc(g.texto)}</span></label>${m?del('goals',g.id):''}<small>${esc(g.quien||'equipo')}${g.para?' · para el '+esc(fD(g.para)):''}${late?' · atrasado':''}</small></li>`};
+let firma;
 function render(){
- const del=(k,id)=>`<button class="x" data-del="${k}:${esc(id)}" aria-label="Borrar">×</button>`;
- const en=[...S.entries].sort((a,b)=>(b.fecha+b.creado).localeCompare(a.fecha+a.creado));
- $('entries').innerHTML=en.map(e=>{
-  const fs=(e.archivos||[]).map(f=>{const u=esc(fileUrl(f.path));
-   return /^image\//.test(f.type)?`<a href="${u}" target="_blank"><img src="${u}" alt="${esc(f.name)}" loading="lazy"></a>`:`<a class="doc" href="${u}" target="_blank">${esc(f.name)}</a>`}).join('');
-  return `<li><div class="meta"><b>${esc(fD(e.fecha))}</b> · ${esc(e.autor||'alguien')}${del('entries',e.id)}</div><p>${esc(e.texto)}</p>${fs&&`<div class="files">${fs}</div>`}</li>`}).join('')||'<li class="empty">Aún no hay entradas. Escriban lo de la última reunión.</li>';
-
- const t=today(),gs=[...S.goals].sort((a,b)=>(a.hecho-b.hecho)||(a.para||'9').localeCompare(b.para||'9'));
- $('goals').innerHTML=gs.map(g=>{const late=!g.hecho&&g.para&&g.para<t;
-  return `<li class="${g.hecho?'done':late?'late':''}"><label><input type="checkbox" data-g="${esc(g.id)}"${g.hecho?' checked':''}><span>${esc(g.texto)}</span></label>${del('goals',g.id)}<small>${esc(g.quien||'equipo')}${g.para?' · para el '+esc(fD(g.para)):''}${late?' · atrasado':''}</small></li>`}).join('')||'<li class="empty">Sin objetivos todavía.</li>';
-
- const up=upcoming(),past=S.meetings.filter(m=>!up.includes(m)).sort((a,b)=>new Date(b.cuando)-new Date(a.cuando)).slice(0,3);
- $('meets').innerHTML=[...up,...past].map(m=>{const u=up.includes(m);
-  return `<li class="${u?'':'past'}"><b>${esc(fD(m.cuando))}, ${esc(fT(m.cuando))}</b><span>${esc(m.tema||'Reunión semanal')}</span>${u?`<a href="${esc(gcal(m))}" target="_blank" rel="noopener">Recordar en Google Calendar</a>`:''}${del('meetings',m.id)}</li>`}).join('')||'<li class="empty">Nada agendado.</li>';
+ if(!listo)return;
+ renderChat();
+ const up=upcoming(),f=JSON.stringify([S.goals,S.done,S.meetings,quien(),today(),up.length]);
+ if(f!==firma){firma=f;
+  $('goals').innerHTML=[...S.goals].sort((a,b)=>(a.para||'9').localeCompare(b.para||'9')).map(objetivo).join('')||'<li class="empty">Sin objetivos pendientes.</li>';
+  $('hechos').hidden=!S.done.length;$('hechos').firstElementChild.textContent='Últimos cumplidos ('+S.done.length+')';
+  $('done').innerHTML=S.done.map(objetivo).join('');
+  const past=S.meetings.filter(m=>!up.includes(m)).sort((a,b)=>new Date(b.cuando)-new Date(a.cuando)).slice(0,3);
+  $('meets').innerHTML=[...up,...past].map(m=>{const u=up.includes(m);
+   return `<li class="${u?'':'past'}"><b>${esc(titulo(m))}</b><span>${esc(fD(m.cuando))}, ${esc(fT(m.cuando))}</span>${del('meetings',m.id)}${u?`<small>${m.avisos?'Correo: '+esc(m.avisos.map(a=>AV[a]||a+' min').join(', '))+' antes · ':''}<a href="${esc(gcal(m))}" target="_blank" rel="noopener">Añadir a mi Google Calendar</a></small>`:''}</li>`}).join('')||'<li class="empty">Nada agendado.</li>';
+ }
+ $('agendar').textContent='Agendar LDSA #'+siguiente();
+ const c=$('mcuando');
+ if(!c.value&&document.activeElement!==c&&S.meetings.length){ // propone una semana después de la última
+  const d=new Date(Math.max(...S.meetings.map(m=>+new Date(m.cuando))));do d.setDate(d.getDate()+7);while(d<Date.now());
+  c.value=dia(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
  renderNext();
 }
 setInterval(renderNext,30000);
 addEventListener('focus',load);
+// ponytail: consulta cada 5 s con la pestaña visible; pasar a Supabase Realtime si el tráfico gratis no alcanza
+setInterval(()=>{if(!document.hidden&&!cargando)load()},5000);
 
-const guard=fn=>async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;
- try{await fn();e.target.reset();await load()}catch(err){say(err?.message||'No se pudo guardar.',1)}if(b)b.disabled=false};
+const guard=fn=>async e=>{e.preventDefault();const f=e.target;if(!quien())return pedir();
+ if(f.dataset.busy)return;f.dataset.busy=1;const b=f.querySelector('button:not([type=button])');b.disabled=true;
+ try{if(await fn()!==false){f.reset();await load()}}catch(err){say(err?.message||'No se pudo guardar.',1)}
+ b.disabled=false;delete f.dataset.busy};
 const add=(k,row)=>api(T[k],{method:'POST',body:JSON.stringify(row),headers:{Prefer:'return=minimal'}});
+const patch=(k,id,row)=>api(T[k]+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(row)});
 
-$('fe').addEventListener('submit',guard(async()=>{
- const archivos=[];
- for(const f of $('efiles').files){
+// Redacción: adjuntos, respuesta o edición en curso
+let adj=[],cita=null,edita=null;
+function ctx(){
+ $('ctx').hidden=!cita&&!edita;$('ctx').firstElementChild.textContent=edita?'Editando tu mensaje':cita?`Respondiendo a ${cita.autor}: ${cita.texto}`:'';
+ $('adj').hidden=!adj.length;
+ $('adj').innerHTML=adj.map((f,i)=>`<span>${esc(f.name)} <button type="button" data-quita="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span>`).join('')}
+const cancelar=()=>{if(edita)$('etexto').value=edita.borrador;edita=cita=null;ctx()};
+const adjuntar=fs=>{for(const f of fs)f.size>MAX?say(`${f.name} pesa más de 50 MB. Súbelo a YouTube o Drive y pega el enlace.`,1):adj.push(f);ctx()};
+$('clip').onclick=()=>$('efiles').click();
+$('efiles').onchange=()=>{adjuntar($('efiles').files);$('efiles').value=''};
+$('adj').onclick=e=>{const i=e.target.dataset.quita;if(i&&!$('fe').dataset.busy){adj.splice(i,1);ctx()}};
+$('ctx').lastElementChild.onclick=()=>{if(!$('fe').dataset.busy)cancelar()};
+$('etexto').addEventListener('paste',e=>{if(e.clipboardData.files.length){e.preventDefault();adjuntar(e.clipboardData.files)}});
+const zona=$('fe').closest('.win');
+zona.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('fe').classList.add('drag')}});
+zona.addEventListener('dragleave',()=>$('fe').classList.remove('drag'));
+zona.addEventListener('drop',e=>{$('fe').classList.remove('drag');if(e.dataTransfer.files.length){e.preventDefault();adjuntar(e.dataTransfer.files)}});
+$('etexto').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fe').requestSubmit()}
+ if(e.key==='Escape'&&!$('fe').dataset.busy)cancelar()});
+
+const enviar=guard(async()=>{
+ const texto=$('etexto').value.trim();
+ if(edita){
+  if(!texto&&!edita.archivos)throw new Error('El mensaje no puede quedar vacío. Si quieres quitarlo, bórralo.');
+  await patch('entries',edita.id,{texto,editado:new Date().toISOString()});
+  cancelar();await load();return false} // false: no vaciar el borrador recuperado
+ if(!texto&&!adj.length)return false;
+ const archivos=[],van=[...adj];
+ for(const f of van){
   say('Subiendo '+f.name+'…',1);
   const path=crypto.randomUUID()+'/'+f.name.replace(/[^\w.-]+/g,'_');
   const r=await fetch(SB+'/storage/v1/object/ldsa/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':f.type||'application/octet-stream'},body:f});
   if(!r.ok)throw new Error('No se pudo subir '+f.name+': '+((await r.json().catch(()=>({}))).message||r.status));
   archivos.push({path,name:f.name,type:f.type});
  }
- await add('entries',{fecha:$('efecha').value||today(),autor:quien(),texto:$('etexto').value.trim(),archivos});
- say('Entrada guardada.');setTimeout(()=>$('efecha').value=today());
-}));
-$('fg').addEventListener('submit',guard(()=>add('goals',{texto:$('gtexto').value.trim(),quien:$('gquien').value.trim()||quien(),para:$('gpara').value||null})));
-$('fm').addEventListener('submit',guard(async()=>{await add('meetings',{cuando:new Date($('mcuando').value).toISOString(),tema:$('mtema').value.trim()});say('Reunión agendada.')}));
+ await add('entries',{fecha:today(),autor:quien(),texto,archivos,...cita&&{cita}});
+ adj=adj.filter(f=>!van.includes(f));cita=null;ctx();say('');
+ $('buscar').value='';alFondo=1});
+$('fe').addEventListener('submit',async e=>{
+ e.preventDefault();if($('fe').dataset.busy)return;
+ $('etexto').readOnly=true;await enviar(e);$('etexto').readOnly=false;$('etexto').focus()});
+$('fg').addEventListener('submit',guard(()=>{const q=$('gquien').value||quien();
+ return add('goals',(q==='Todos'?EQUIPO:[q]).map(quien=>({texto:$('gtexto').value.trim(),quien,para:$('gpara').value||null})))}));
+$('fm').addEventListener('submit',guard(async()=>{
+ const avisos=[...document.querySelectorAll('[name=aviso]:checked')].map(c=>+c.value),cuando=new Date($('mcuando').value).toISOString();
+ if(!avisos.length)throw new Error('Elige al menos un recordatorio por correo.');
+ S.meetings=await api(T.meetings+'?select=*'); // por si alguien más acaba de agendar
+ const numero=siguiente();await add('meetings',{cuando,numero,avisos});say(`LDSA #${numero} agendada.`)}));
+
+let bT;
+$('buscar').addEventListener('input',()=>{clearTimeout(bT);bT=setTimeout(()=>{lim=PAG;alFondo=1;load()},300)});
+$('nuevos').onclick=fondo;
+$('entries').addEventListener('scroll',()=>{if(cerca())$('nuevos').hidden=true});
+$('entries').addEventListener('toggle',e=>{if(e.target.open)e.target.closest('li').scrollIntoView({block:'nearest'})},true);
+
+const ACC={
+ mas(){lim+=PAG;viejos=1;return load()},
+ ir(id){const n=[...$('entries').children].find(n=>n.dataset.k===id);if(!n)return say('Ese mensaje no está a la vista: usa «Ver anteriores».');
+  n.scrollIntoView({block:'center'});n.classList.add('ver');setTimeout(()=>n.classList.remove('ver'),1500)},
+ responder(id,e){cancelar();cita={id,autor:e.autor||'alguien',texto:(e.texto||'📎 '+e.archivos[0]?.name).slice(0,120)};ctx();$('etexto').focus()},
+ async copiar(id,e){await navigator.clipboard.writeText(e.texto);say('Copiado.')},
+ editar(id,e){cancelar();edita={id,borrador:$('etexto').value,archivos:e.archivos?.length};$('etexto').value=e.texto;ctx();$('etexto').focus()}};
+async function reaccionar(id,em){
+ // ponytail: leer y escribir; dos reacciones en el mismo instante pueden pisarse. Tabla aparte si molesta
+ const [r]=await api(T.entries+'?select=reacciones&id=eq.'+encodeURIComponent(id));if(!r)throw new Error('Ese mensaje ya no existe.');
+ const q=r.reacciones[em]||[],yo=quien();
+ await patch('entries',id,{reacciones:{...r.reacciones,[em]:q.includes(yo)?q.filter(x=>x!==yo):[...q,yo]}});await load()}
 
 document.addEventListener('change',async e=>{const id=e.target.dataset.g;if(!id)return;
- try{await api(T.goals+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({hecho:e.target.checked})});await load()}
+ try{await patch('goals',id,{hecho:e.target.checked});await load()}
  catch(err){say(err?.message||'No se pudo actualizar.',1);e.target.checked=!e.target.checked}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+document.addEventListener('click',async e=>{
+ const m=document.querySelector('.menu[open]'),a=e.target.closest('[data-act],[data-re]');
+ if(m&&(a||!m.contains(e.target)))m.open=false;
+ if(a){const {act,re,id}=a.dataset;
+  if($('fe').dataset.busy&&(act==='responder'||act==='editar'))return;
+  try{await(re?reaccionar(id,re):ACC[act](id,S.entries.find(x=>x.id===id)))}catch(err){say(err?.message||'No se pudo.',1)}
+  return}
+ const b=e.target.closest('[data-del]');if(!b)return;
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='¿borrar?';setTimeout(()=>{b.classList.remove('arm');b.textContent='×'},3000);return}
- const [k,id]=b.dataset.del.split(':');
- // ponytail: borrar una entrada deja sus archivos en el bucket; limpiar a mano si el espacio (1 GB gratis) importa
- try{await api(T[k]+'?id=eq.'+encodeURIComponent(id),{method:'DELETE'});await load()}catch(err){say(err?.message||'No se pudo borrar.',1)}});
+ const [k,id]=b.dataset.del.split(':'),fs=k==='entries'&&S.entries.find(x=>x.id===id)?.archivos||[];
+ try{await api(T[k]+'?id=eq.'+encodeURIComponent(id),{method:'DELETE'});
+  if(edita?.id===id)cancelar();
+  if(fs.length)await fetch(SB+'/storage/v1/object/ldsa',{method:'DELETE',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({prefixes:fs.map(f=>f.path)})}).catch(()=>{}); // libera espacio
+  await load()}catch(err){say(err?.message||'No se pudo borrar.',1)}});
 
 load();
 }

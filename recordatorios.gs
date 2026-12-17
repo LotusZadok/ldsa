@@ -1,0 +1,63 @@
+// Recordatorios de LDSA por correo. Corre en script.google.com (gratis), no en la página.
+// Instalar: 1) pegar este archivo en un proyecto nuevo de script.google.com
+//           2) Configuración del proyecto → Propiedades del script → CORREOS = a@gmail.com,b@gmail.com,c@gmail.com
+//              (ahí quedan privados; no los pongas en este archivo, el repo es público)
+//           3) Ejecutar `instalar` una vez y aceptar los permisos.
+const URL_REUNIONES = 'https://nopnsiauqnakxqltzcls.supabase.co/rest/v1/ldsa_meetings?select=id,cuando,numero,avisos&order=cuando';
+const KEY = 'sb_publishable_ZWWlpewVkXPjkO8XEuhmrw_4qe44mTL';
+
+function instalar() {
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('revisar').timeBased().everyMinutes(5).create();
+  revisar();
+}
+
+function revisar() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const correos = props.getProperty('CORREOS');
+    if (!correos) throw new Error('Falta la propiedad CORREOS');
+    const estado = JSON.parse(props.getProperty('ESTADO') || '{}');
+    const guardar = () => props.setProperty('ESTADO', JSON.stringify(estado));
+    const ahora = Date.now();
+    const fecha = t => Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
+    // Si la consulta falla, fetch lanza error y no se toca nada.
+    const reuniones = JSON.parse(UrlFetchApp.fetch(URL_REUNIONES, { headers: { apikey: KEY } }).getContentText());
+
+    for (const m of reuniones) {
+      const inicio = +new Date(m.cuando);
+      if (inicio <= ahora) continue;
+      const vencidos = m.avisos.filter(a => ahora >= inicio - a * 60000);
+      if (!estado[m.id]) {
+        const nombre = 'LDSA #' + m.numero;
+        const ev = CalendarApp.getDefaultCalendar().createEvent(nombre, new Date(inicio), new Date(inicio + 3600000),
+          { description: 'En Discord.', guests: correos, sendInvites: true });
+        // La invitación ya avisa: no repetir los recordatorios cuya hora pasó antes de agendar.
+        estado[m.id] = { ev: ev.getId(), inicio, nombre, enviados: vencidos };
+        guardar();
+        continue;
+      }
+      const st = estado[m.id], faltan = vencidos.filter(a => !st.enviados.includes(a));
+      if (!faltan.length) continue;
+      MailApp.sendEmail(correos, 'Recordatorio: ' + st.nombre + ', ' + fecha(inicio),
+        st.nombre + ' es el ' + fecha(inicio) + ', en Discord. Revisen sus objetivos pendientes.');
+      st.enviados.push(...faltan);
+      guardar();
+    }
+
+    const vivas = reuniones.map(m => m.id);
+    for (const id of Object.keys(estado)) {
+      const st = estado[id], futura = st.inicio > ahora;
+      if (futura && vivas.includes(id)) continue;
+      if (futura) { // la borraron de la página
+        const ev = CalendarApp.getDefaultCalendar().getEventById(st.ev);
+        if (ev) try { ev.deleteEvent(); } catch (e) { console.warn(e); } // quizá ya la borraron a mano
+        MailApp.sendEmail(correos, 'Cancelada: ' + st.nombre, st.nombre + ' del ' + fecha(st.inicio) + ' se canceló.');
+      }
+      delete estado[id];
+      guardar();
+    }
+  } finally { lock.releaseLock(); }
+}

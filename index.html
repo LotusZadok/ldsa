@@ -64,11 +64,16 @@ ol,ul{list-style:none;margin:0;padding:0}
 .files img{height:110px;width:auto;max-width:100%;object-fit:contain;display:block;padding:4px;background:#fff;border:1px solid #999;box-shadow:2px 2px 0 #ccc}
 .files figure{margin:0;width:340px;max-width:100%;font-size:13px;overflow-wrap:anywhere}
 .files video{display:block;width:100%;height:200px;background:#000}
+.files audio{display:block;width:100%}
+#clip,#mic{padding-inline:9px}
+#goals [data-no],#done [data-no]{min-height:30px;padding:0 9px;font-size:14px}
+@media(max-width:480px){#fe .row{gap:4px}#fe .row>button{padding-inline:7px}}
+#mic.rec{color:#b00000;font-weight:bold}
 .doc{padding:6px 10px;border:1px solid #999;background:#ffffe1;overflow-wrap:anywhere}
 #nuevos{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 #fe{margin:10px 0 0}#fe.drag{outline:3px dashed #3c7fb1}
 #fe .row{flex-wrap:nowrap;align-items:end}#fe .row>*{flex:none}
-#fe .row>textarea{flex:1;width:auto;min-height:38px;max-height:180px;resize:none;field-sizing:content}
+#fe .row>textarea{flex:1;width:auto;min-height:38px;max-height:180px;resize:none;field-sizing:content;min-width:0}
 #ctx{display:flex;gap:8px;align-items:center;font-size:14px}#ctx span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #adj{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}#adj span{padding:2px 2px 2px 8px;background:#ffffe1;border:1px solid #999;overflow-wrap:anywhere}
 #buscar{margin-bottom:8px}
@@ -80,7 +85,7 @@ fieldset input{width:18px;height:18px}
 dialog{padding:0;width:min(380px,92vw)}dialog::backdrop{background:rgba(11,46,92,.75)}
 dialog .body{display:grid;gap:10px}dialog p{margin:0}dialog button{min-height:46px;font-weight:bold}
 #goals li,#done li,#meets li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed #9a9a9a}
-#goals label,#done label{display:flex;gap:8px;align-items:center;flex:1 1 60%;min-height:36px}
+#goals label,#done label{display:flex;gap:8px;align-items:center;flex:1 1 45%;min-height:36px}
 #goals input,#done input{width:18px;height:18px;flex:none}
 #goals small,#done small{flex-basis:100%;padding-inline-start:26px}
 #meets span{flex:1 1 40%}
@@ -88,6 +93,7 @@ dialog .body{display:grid;gap:10px}dialog p{margin:0}dialog button{min-height:46
 #meets small{flex-basis:100%}
 small{color:#444;font-size:13px}
 .done span{text-decoration:line-through;color:#555}
+.fallido span,.fallido small{color:#b00000}
 .late small{color:#b00000;font-weight:bold}
 .past,.past b{color:#555}
 .empty{color:#555;font-style:italic;border:0!important}
@@ -122,8 +128,9 @@ small{color:#444;font-size:13px}
     <div id="ctx" hidden><span></span><button type="button" class="x" aria-label="Cancelar">×</button></div>
     <div id="adj" hidden></div>
     <div class="row">
-     <button type="button" id="clip" aria-label="Adjuntar fotos, videos o documentos" title="Adjuntar (también puedes pegar o arrastrar)">📎</button>
-     <input type="file" id="efiles" multiple accept="image/*,video/*,.pdf,.txt,.md,.csv" hidden>
+     <button type="button" id="clip" aria-label="Adjuntar fotos, videos, audios o documentos" title="Adjuntar (también puedes pegar o arrastrar)">📎</button>
+     <input type="file" id="efiles" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv" hidden>
+     <button type="button" id="mic" aria-label="Grabar audio" title="Grabar audio">🎤</button>
      <textarea id="etexto" rows="1" maxlength="10000" enterkeyhint="send" aria-label="Mensaje" placeholder="Escribe un mensaje…"></textarea>
      <button>Enviar</button>
     </div>
@@ -237,7 +244,7 @@ function renderNext(){
  const d=new Date(n.cuando)-Date.now(),dd=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5),mi=Math.floor(d%36e5/6e4);
  $('cuenta').textContent=d<=0?'Ahora':dd?`En ${dd} d ${h} h`:h?`En ${h} h ${mi} min`:`En ${mi} min`;
  $('ncuando').textContent=titulo(n)+' · '+fD(n.cuando)+', '+fT(n.cuando);
- $('npend').textContent=pend?`${pend} objetivo${pend>1?'s':''} pendiente${pend>1?'s':''} antes de esa reunión.`:'Todos los objetivos están cumplidos.';
+ $('npend').textContent=pend?`${pend} objetivo${pend>1?'s':''} pendiente${pend>1?'s':''} antes de esa reunión.`:'No quedan objetivos pendientes.';
 }
 const del=(k,id)=>`<button type="button" class="x" data-del="${k}:${esc(id)}" aria-label="Borrar">×</button>`;
 const dia=s=>{const d=new Date(s);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -245,6 +252,7 @@ const enlaces=s=>String(s).split(/(https?:\/\/[^\s<>"]+)/).map((p,i)=>i%2?`<a hr
 const archivo=f=>{const u=esc(fileUrl(f.path)),n=esc(f.name);
  return /^image\//.test(f.type)?`<a href="${u}" target="_blank"><img src="${u}" alt="${n}" loading="lazy"></a>`
  :/^video\//.test(f.type)?`<figure><video src="${u}#t=0.1" controls playsinline preload="metadata"></video><a href="${u}" target="_blank">${n}</a></figure>`
+ :/^audio\//.test(f.type)?`<figure><audio src="${u}" controls preload="metadata" aria-label="${n}"></audio><a href="${u}" target="_blank">${n}</a></figure>`
  :`<a class="doc" href="${u}" target="_blank">${n}</a>`};
 const EMO=['👍','❤️','😂','🔥','✅'];
 function mensaje(e){
@@ -258,7 +266,7 @@ function mensaje(e){
  +(e.archivos?.length?`<div class="files">${e.archivos.map(archivo).join('')}</div>`:'')
  +(rs?`<div class="rs">${rs}</div>`:'')+'</li>'}
 
-// Solo toca los mensajes que cambiaron: así no se corta un video cuando llega otro mensaje.
+// Solo toca los mensajes que cambiaron: así no se corta un video o audio cuando llega otro mensaje.
 function sync(ol,items){
  const ks=new Set(items.map(i=>i[0])),old=new Map();
  for(const n of [...ol.children])ks.has(n.dataset.k)?old.set(n.dataset.k,n):n.remove();
@@ -282,8 +290,9 @@ function renderChat(){
  else if(u!==ultimo)$('nuevos').hidden=false;
  ultimo=u;alFondo=viejos=0}
 
-const objetivo=g=>{const late=!g.hecho&&g.para&&g.para<today(),m=mio(g.quien);
- return `<li class="${g.hecho?'done':late?'late':''}"><label${m?'':` title="Solo ${esc(g.quien)} puede tacharlo"`}><input type="checkbox" data-g="${esc(g.id)}"${g.hecho?' checked':''}${m?'':' disabled'}><span>${esc(g.texto)}</span></label>${m?del('goals',g.id):''}<small>${esc(g.quien||'equipo')}${g.para?' · para el '+esc(fD(g.para)):''}${late?' · atrasado':''}</small></li>`};
+// hecho = cerrado; fallido = se cerró sin cumplirse
+const objetivo=g=>{const late=!g.hecho&&g.para&&g.para<today(),m=mio(g.quien),no=g.hecho&&g.fallido;
+ return `<li class="${no?'fallido':g.hecho?'done':late?'late':''}"><label${m?'':` title="Solo ${esc(g.quien)} puede marcarlo"`}><input type="checkbox" data-g="${esc(g.id)}"${g.hecho&&!no?' checked':''}${m?'':' disabled'}><span>${esc(g.texto)}</span></label>${m?`<button type="button" data-no="${esc(g.id)}" aria-pressed="${!!no}">${no?'Reabrir':'No cumplido'}</button>`+del('goals',g.id):''}<small>${esc(g.quien||'equipo')}${g.para?' · para el '+esc(fD(g.para)):''}${no?' · no cumplido':late?' · atrasado':''}</small></li>`};
 let firma;
 function render(){
  if(!listo)return;
@@ -291,7 +300,7 @@ function render(){
  const up=upcoming(),f=JSON.stringify([S.goals,S.done,S.meetings,quien(),today(),up.length]);
  if(f!==firma){firma=f;
   $('goals').innerHTML=[...S.goals].sort((a,b)=>(a.para||'9').localeCompare(b.para||'9')).map(objetivo).join('')||'<li class="empty">Sin objetivos pendientes.</li>';
-  $('hechos').hidden=!S.done.length;$('hechos').firstElementChild.textContent='Últimos cumplidos ('+S.done.length+')';
+  $('hechos').hidden=!S.done.length;$('hechos').firstElementChild.textContent=`Últimos cerrados (${S.done.length}) · ${S.done.filter(g=>g.fallido).length} sin cumplir`;
   $('done').innerHTML=S.done.map(objetivo).join('');
   const past=S.meetings.filter(m=>!up.includes(m)).sort((a,b)=>new Date(b.cuando)-new Date(a.cuando)).slice(0,3);
   $('meets').innerHTML=[...up,...past].map(m=>{const u=up.includes(m);
@@ -327,6 +336,32 @@ const adjuntar=fs=>{for(const f of fs)f.size>MAX?say(`${f.name} pesa más de 50 
 $('clip').onclick=()=>$('efiles').click();
 $('efiles').onchange=()=>{adjuntar($('efiles').files);$('efiles').value=''};
 $('adj').onclick=e=>{const i=e.target.dataset.quita;if(i&&!$('fe').dataset.busy){adj.splice(i,1);ctx()}};
+// Grabar audio: al parar queda como adjunto; Enviar mientras graba también para y lo incluye.
+let rec=null;
+const parar=()=>rec&&new Promise(ok=>{rec.addEventListener('stop',ok,{once:true});rec.stop()});
+$('mic').onclick=async()=>{
+ if(rec)return parar();
+ if($('fe').dataset.busy)return;
+ const b=$('mic');b.disabled=true;let st;
+ try{
+  if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('Este navegador no permite grabar audio.');
+  st=await navigator.mediaDevices.getUserMedia({audio:true});
+  // AAC primero: es lo que suena en todos los celulares
+  const tipo=['audio/mp4;codecs=mp4a.40.2','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+  const r=new MediaRecorder(st,{mimeType:tipo,audioBitsPerSecond:64000}),partes=[],t0=Date.now();let peso=0;
+  const pinta=()=>{const s=Math.floor((Date.now()-t0)/1000);b.textContent=`⏹ ${Math.floor(s/60)}:${pad(s%60)}`};
+  const reloj=setInterval(pinta,500);
+  r.ondataavailable=e=>{partes.push(e.data);peso+=e.data.size;if(peso>MAX*.95&&r.state==='recording')r.stop()}; // para antes de pasar el límite
+  r.onstop=()=>{clearInterval(reloj);st.getTracks().forEach(t=>t.stop());rec=null;
+   b.textContent='🎤';b.classList.remove('rec');b.title='Grabar audio';b.setAttribute('aria-label','Grabar audio');
+   const type=(r.mimeType||tipo||'audio/webm').split(';')[0],d=new Date();
+   if(peso)adjuntar([new File(partes,`Audio ${today()} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.${type==='audio/mp4'?'m4a':'webm'}`,{type})]);
+   else say('No se grabó nada.',1)};
+  r.start(1000);rec=r;b.classList.add('rec');b.title='Parar grabación';b.setAttribute('aria-label','Parar grabación');pinta();
+ }catch(err){st?.getTracks().forEach(t=>t.stop());
+  say(err?.name==='NotAllowedError'?'Permite el micrófono en el navegador para grabar.':err?.name==='NotFoundError'?'No se encontró ningún micrófono.':err?.message||'No se pudo grabar.',1)}
+ b.disabled=false};
+addEventListener('beforeunload',e=>{if(rec)e.preventDefault()});
 $('ctx').lastElementChild.onclick=()=>{if(!$('fe').dataset.busy)cancelar()};
 $('etexto').addEventListener('paste',e=>{if(e.clipboardData.files.length){e.preventDefault();adjuntar(e.clipboardData.files)}});
 const zona=$('fe').closest('.win');
@@ -357,7 +392,7 @@ const enviar=guard(async()=>{
  $('buscar').value='';alFondo=1});
 $('fe').addEventListener('submit',async e=>{
  e.preventDefault();if($('fe').dataset.busy)return;
- $('etexto').readOnly=true;await enviar(e);$('etexto').readOnly=false;$('etexto').focus()});
+ $('etexto').readOnly=true;await parar();await enviar(e);$('etexto').readOnly=false;$('etexto').focus()});
 $('fg').addEventListener('submit',guard(()=>{const q=$('gquien').value||quien();
  return add('goals',(q==='Todos'?EQUIPO:[q]).map(quien=>({texto:$('gtexto').value.trim(),quien,para:$('gpara').value||null})))}));
 $('fm').addEventListener('submit',guard(async()=>{
@@ -386,9 +421,13 @@ async function reaccionar(id,em){
  await patch('entries',id,{reacciones:{...r.reacciones,[em]:q.includes(yo)?q.filter(x=>x!==yo):[...q,yo]}});await load()}
 
 document.addEventListener('change',async e=>{const id=e.target.dataset.g;if(!id)return;
- try{await patch('goals',id,{hecho:e.target.checked});await load()}
+ try{await patch('goals',id,{hecho:e.target.checked,fallido:false});await load()}
  catch(err){say(err?.message||'No se pudo actualizar.',1);e.target.checked=!e.target.checked}});
 document.addEventListener('click',async e=>{
+ const no=e.target.closest('[data-no]');
+ if(no){const v=no.getAttribute('aria-pressed')!=='true';no.disabled=true;
+  try{await patch('goals',no.dataset.no,{hecho:v,fallido:v});await load()}catch(err){say(err?.message||'No se pudo actualizar.',1)}
+  no.disabled=false;return}
  const m=document.querySelector('.menu[open]'),a=e.target.closest('[data-act],[data-re]');
  if(m&&(a||!m.contains(e.target)))m.open=false;
  if(a){const {act,re,id}=a.dataset;

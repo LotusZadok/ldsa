@@ -32,6 +32,9 @@ alter table public.ldsa_entries drop constraint if exists ldsa_entries_con_autor
 alter table public.ldsa_entries add constraint ldsa_entries_con_autor
   check (autor is not null and autor <> '') not valid;
 
+-- Objetivos: hecho = cerrado; fallido = se cerró sin cumplirse.
+alter table public.ldsa_goals add column if not exists fallido boolean not null default false;
+
 -- Reuniones numeradas (LDSA #n) y minutos de antelación de cada correo.
 alter table public.ldsa_meetings
   add column if not exists numero int check (numero > 0),

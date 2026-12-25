@@ -34,7 +34,7 @@ def supabase(route):
     if q.method == 'POST':
         nuevas = q.post_data_json
         for f in nuevas if isinstance(nuevas, list) else [nuevas]:
-            t.append({'id': str(uuid.uuid4()), 'creado': iso(datetime.now(timezone.utc)), 'hecho': False, 'reacciones': {}, **f})
+            t.append({'id': str(uuid.uuid4()), 'creado': iso(datetime.now(timezone.utc)), 'hecho': False, 'fallido': False, 'reacciones': {}, **f})
         return route.fulfill(status=201, body='')
     for f in filas: t.remove(f) if q.method == 'DELETE' else f.update(q.post_data_json)
     route.fulfill(status=204, body='')
@@ -110,6 +110,23 @@ def pagina(pg):
     expect(con_video).to_have_count(0)
     assert len(borrados) == 1
 
+    # Audio: subir un archivo, y grabar + Enviar sin parar antes
+    pg.set_input_files('#efiles', dict(name='nota.mp3', mimeType='audio/mpeg', buffer=b'x'))
+    pg.focus('#etexto'); pg.keyboard.press('Enter')
+    expect(pg.locator('#entries audio')).to_have_count(1)
+    pg.click('#mic'); expect(pg.locator('#mic')).to_contain_text('0:01')
+    pg.set_viewport_size(dict(width=360, height=740))
+    assert pg.evaluate('document.documentElement.scrollWidth') <= 360, 'grabando se desborda en celular'
+    pg.set_viewport_size(dict(width=1200, height=900))
+    pg.click('#fe button:text-is("Enviar")')
+    expect(pg.locator('#entries audio')).to_have_count(2)
+    a = DB['ldsa_entries'][-1]['archivos'][0]
+    assert a['type'] in ('audio/mp4', 'audio/webm') and a['name'].startswith('Audio '), a
+    expect(pg.locator('#mic')).to_have_text('🎤')
+    # Grabar, parar y descartar
+    pg.click('#mic'); expect(pg.locator('#mic')).to_contain_text('⏹'); pg.wait_for_timeout(300); pg.click('#mic')
+    pg.locator('#adj [data-quita]').click(); expect(pg.locator('#adj')).to_be_hidden()
+
     # Búsqueda
     pg.fill('#buscar', 'mensaje 59')
     expect(pg.locator('#entries p')).to_have_count(1)
@@ -120,6 +137,17 @@ def pagina(pg):
     pg.locator('[data-g=g1]').click()
     expect(pg.locator('#hechos summary')).to_contain_text('(1)')
     expect(pg.locator('#goals li')).to_have_count(1)
+    # No cumplido, reabrir, no cumplido, y corregir a cumplido
+    g1 = DB['ldsa_goals'][0]; estado = lambda: (g1['hecho'], g1['fallido'])
+    expect(pg.locator('[data-no=g2]')).to_have_count(0)
+    assert estado() == (True, False)
+    pg.click('#hechos summary'); no = pg.locator('[data-no=g1]')
+    no.click(); expect(pg.locator('#done .fallido')).to_contain_text('no cumplido'); assert estado() == (True, True)
+    expect(pg.locator('[data-g=g1]')).not_to_be_checked()
+    if len(sys.argv) > 1: pg.screenshot(path=sys.argv[1].replace('.png', '-obj.png'), full_page=True)
+    no.click(); expect(pg.locator('#goals [data-g=g1]')).to_be_visible(); assert estado() == (False, False)
+    no.click(); expect(pg.locator('#done .fallido')).to_have_count(1)
+    pg.locator('[data-g=g1]').click(); expect(pg.locator('#done .done')).to_have_count(1); assert estado() == (True, False)
     pg.fill('#gtexto', 'para todos'); pg.select_option('#gquien', 'Todos'); pg.click('#fg button')
     expect(pg.locator('#goals li')).to_have_count(4)
 
@@ -164,7 +192,7 @@ def recordatorios(pg):
                   'evento LDSA #12', 'evento borrado', 'Cancelada: LDSA #12'], '{}'], r
 
 with sync_playwright() as p:
-    pg = p.chromium.launch().new_page(viewport=dict(width=1200, height=900))
+    pg = p.chromium.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']).new_page(viewport=dict(width=1200, height=900))
     pg.set_default_timeout(5000)
     pagina(pg); recordatorios(pg)
 print('ok')

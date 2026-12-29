@@ -265,8 +265,8 @@ def recordatorios(pg):
       const PropertiesService={getScriptProperties:()=>({getProperty:k=>props[k],setProperty:(k,v)=>props[k]=v})};
       const LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};
       const Utilities={formatDate:()=>'F'}, Session={getScriptTimeZone:()=>''};
-      const UrlFetchApp={fetch:()=>({getContentText:()=>JSON.stringify(rs)})};
-      const MailApp={sendEmail:(_,s)=>log.push(s.split(',')[0])};
+      const UrlFetchApp={fetch:u=>({getContentText:()=>JSON.stringify(u.includes('goals')?[{quien:'Potus'},{quien:null},{quien:'Potus'}]:rs)})};
+      const MailApp={sendEmail:(_,s,c)=>{log.push(s.split(',')[0]);if(s.startsWith('Recordatorio')&&!c.endsWith('- Potus: 2\\n- equipo: 1'))log.push('mal: '+c)}};
       const CalendarApp={getDefaultCalendar:()=>({createEvent:n=>(log.push('evento '+n),{getId:()=>'e'}),getEventById:()=>({getId:()=>'e',setTime:()=>log.push('evento movido'),deleteEvent:()=>log.push('evento borrado')})})};
       const revisar=eval('(()=>{'+src+';return revisar})()');
       const m=(id,numero,h)=>({id,numero,cuando:new Date(1e12+h*H).toISOString(),avisos:[1440,60]});

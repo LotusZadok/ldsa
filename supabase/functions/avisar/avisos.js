@@ -5,6 +5,9 @@ const TIPOS = { image: '📷 Foto', video: '🎬 Video', audio: '🎤 Audio' };
 const resumen = m => corto(m.texto || (f => f ? TIPOS[f.type?.split('/')[0]] || '📎 ' + f.name : '')(m.archivos?.[0]));
 const falta = min => min === 0 ? 'empieza ahora' : 'es en ' + ({ 1440: '1 día', 180: '3 horas', 60: '1 hora' }[min] ?? min + ' min');
 
+// {Potus: 2, equipo: 1} → 'Pendientes: Potus 2 · equipo 1'
+const pendientes = p => { const l = Object.entries(p ?? {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); return l.length ? 'Pendientes: ' + l.map(x => x.join(' ')).join(' · ') : 'Sin objetivos pendientes ✅'; };
+
 // evento: {tabla, op, filas:[{n: fila nueva, o: fila vieja}]} → [{para:[nombres], aviso}]
 // El aviso puede llevar `cuando` (ISO): cada teléfono lo muestra en su propia hora.
 export function avisos({ tabla, op, filas }) {
@@ -34,12 +37,12 @@ export function avisos({ tabla, op, filas }) {
       else di(todosMenos(n.quien), !n.hecho ? `${quien} reabrió un objetivo` : n.fallido ? `${quien} no cumplió un objetivo ❌` : `${quien} cumplió un objetivo ✅`, cuerpo, tag, 'objetivos');
     }
   }
-  if (tabla === 'ldsa_meetings') for (const { n, o, min } of filas) {
+  if (tabla === 'ldsa_meetings') for (const { n, o, min, pend } of filas) {
     const m = n ?? o, nombre = 'LDSA #' + m.numero, extra = { cuando: m.cuando };
     if (op === 'INSERT') di(todosMenos(m.creado_por), nombre + ' agendada', '', 'j' + m.id, 'reuniones', extra);
     if (op === 'UPDATE') di(EQUIPO, nombre + ' cambió de hora', '', 'j' + m.id, 'reuniones', extra);
     if (op === 'DELETE') di(EQUIPO, nombre + ' se canceló', '', 'j' + m.id, 'reuniones', extra);
-    if (op === 'RECORDAR') di(EQUIPO, `${nombre} ${falta(min)}`, 'En Discord.', 'j' + m.id, 'reuniones', extra);
+    if (op === 'RECORDAR') di(EQUIPO, `${nombre} ${falta(min)}`, pendientes(pend), 'j' + m.id, 'reuniones', extra);
   }
   return sale;
 }

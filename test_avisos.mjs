@@ -39,4 +39,7 @@ test('reuniones', () => {
   assert.equal(ver('ldsa_meetings', 'DELETE', { o: r })[0][1], 'LDSA #12 se canceló');
   assert.equal(ver('ldsa_meetings', 'RECORDAR', { n: r, min: 1440 })[0][1], 'LDSA #12 es en 1 día');
   assert.equal(ver('ldsa_meetings', 'RECORDAR', { n: r, min: 0 })[0][1], 'LDSA #12 empieza ahora');
+  const p = pend => ver('ldsa_meetings', 'RECORDAR', { n: r, min: 60, pend })[0][2];
+  assert.equal(p({ equipo: 1, Yittan: 1, Potus: 3 }), 'Pendientes: Potus 3 · equipo 1 · Yittan 1');
+  assert.equal(p({}), 'Sin objetivos pendientes ✅');
 });

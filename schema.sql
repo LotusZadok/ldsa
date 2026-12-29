@@ -130,13 +130,15 @@ create or replace trigger ldsa_movida after update on public.ldsa_meetings for e
 -- Recordatorios de reunión: los mismos del correo, más uno al empezar (0). Si llega más de 10 min tarde, no se manda.
 create or replace function public.ldsa_recordar()
 returns void language plpgsql security definer set search_path = '' as $$
-declare m public.ldsa_meetings; a int; begin
+declare m public.ldsa_meetings; a int; pend jsonb; begin
   for m in select * from public.ldsa_meetings where cuando > now() - interval '10 min' for update loop
     foreach a in array m.avisos || 0 loop
       if not a = any(m.avisados) and now() >= m.cuando - a * interval '1 min' and now() < m.cuando - (a - 10) * interval '1 min' then
         update public.ldsa_meetings set avisados = avisados || a where id = m.id;
+        select coalesce(jsonb_object_agg(q, k), '{}') into pend -- objetivos abiertos de cada quien
+          from (select coalesce(nullif(quien, ''), 'equipo') q, count(*) k from public.ldsa_goals where not hecho group by 1) x;
         perform public.ldsa_avisar(jsonb_build_object('tabla', 'ldsa_meetings', 'op', 'RECORDAR',
-          'filas', jsonb_build_array(jsonb_build_object('n', to_jsonb(m), 'min', a))));
+          'filas', jsonb_build_array(jsonb_build_object('n', to_jsonb(m), 'min', a, 'pend', pend))));
       end if;
     end loop;
   end loop;

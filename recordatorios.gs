@@ -3,13 +3,21 @@
 //           2) Configuración del proyecto → Propiedades del script → CORREOS = a@gmail.com,b@gmail.com,c@gmail.com
 //              (ahí quedan privados; no los pongas en este archivo, el repo es público)
 //           3) Ejecutar `instalar` una vez y aceptar los permisos.
-const URL_REUNIONES = 'https://nopnsiauqnakxqltzcls.supabase.co/rest/v1/ldsa_meetings?select=id,cuando,numero,avisos&order=cuando';
+const BASE = 'https://nopnsiauqnakxqltzcls.supabase.co/rest/v1/';
 const KEY = 'sb_publishable_ZWWlpewVkXPjkO8XEuhmrw_4qe44mTL';
 
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('revisar').timeBased().everyMinutes(5).create();
   revisar();
+}
+
+// Objetivos abiertos de cada quien, un renglón por persona
+function pendientes(leer) {
+  const n = {};
+  for (const g of leer('ldsa_goals?select=quien&hecho=is.false&order=quien')) n[g.quien || 'equipo'] = (n[g.quien || 'equipo'] || 0) + 1;
+  const l = Object.keys(n).map(q => '- ' + q + ': ' + n[q]);
+  return l.length ? 'Objetivos pendientes:\n' + l.join('\n') : 'No quedan objetivos pendientes.';
 }
 
 function revisar() {
@@ -24,7 +32,8 @@ function revisar() {
     const ahora = Date.now();
     const fecha = t => Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
     // Si la consulta falla, fetch lanza error y no se toca nada.
-    const reuniones = JSON.parse(UrlFetchApp.fetch(URL_REUNIONES, { headers: { apikey: KEY } }).getContentText());
+    const leer = q => JSON.parse(UrlFetchApp.fetch(BASE + q, { headers: { apikey: KEY } }).getContentText());
+    const reuniones = leer('ldsa_meetings?select=id,cuando,numero,avisos&order=cuando');
 
     for (const m of reuniones) {
       const inicio = +new Date(m.cuando);
@@ -53,7 +62,7 @@ function revisar() {
       const st = estado[m.id], faltan = vencidos.filter(a => !st.enviados.includes(a));
       if (!faltan.length) continue;
       MailApp.sendEmail(correos, 'Recordatorio: ' + st.nombre + ', ' + fecha(inicio),
-        st.nombre + ' es el ' + fecha(inicio) + ', en Discord. Revisen sus objetivos pendientes.');
+        st.nombre + ' es el ' + fecha(inicio) + ', en Discord.\n\n' + pendientes(leer));
       st.enviados.push(...faltan);
       guardar();
     }

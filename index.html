@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
 <meta name="theme-color" content="#1b5aa3"><meta name="apple-mobile-web-app-title" content="LDSA">
 <title>LDSA bitácora</title>
@@ -25,14 +25,15 @@ header label{display:flex;gap:8px;align-items:center;font-weight:bold;text-shado
 header select{max-width:200px}
 main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
 aside{display:grid;gap:22px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.seal{width:80px;height:80px}}
+@media(max-width:860px),(max-height:500px){main{grid-template-columns:minmax(0,1fr)}.seal{width:80px;height:80px}}
 .win{background:#fff;border:1px solid #1d4f8a;border-radius:7px 7px 2px 2px;box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden}
 .bar{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;color:#fff;font-weight:bold;font-size:14px;text-shadow:0 1px 2px #000;
  background:linear-gradient(#6aa6e0,#3d7fc4 48%,#2a68ad 50%,#3b80c9)}
 .bar h2{font:inherit;margin:0;flex:1}
 .ctl{display:flex;gap:2px}.ctl i{width:26px;height:18px;border:1px solid #1d4f8a;border-radius:3px;background:linear-gradient(#e9f2fb,#a9c8e8);display:block}
 .ctl i:last-child{width:42px;background:linear-gradient(#f3a08c,#d24726 50%,#c0391b)}
-.body{padding:14px}
+.body{padding:14px;overflow-wrap:anywhere}
+@supports(-webkit-touch-callout:none){html{-webkit-text-size-adjust:100%}} /* iPhone: no agrandar letra al girar */
 form{display:grid;gap:8px;margin-bottom:14px;padding:10px;background:#f0f0f0;border:1px solid #ccc}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 150px}
 input,select,textarea,button{font:inherit;font-size:16px;color:#000}
@@ -81,16 +82,19 @@ ol,ul{list-style:none;margin:0;padding:0}
 #nuevos{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 #fe{margin:10px 0 0}#fe.drag{outline:3px dashed #3c7fb1}
 #fe .row{flex-wrap:nowrap;align-items:end}#fe .row>*{flex:none}
-#fe .row>textarea{flex:1;width:auto;min-height:38px;max-height:180px;resize:none;field-sizing:content;min-width:0}
+#fe .row>textarea{flex:1;width:auto;min-height:38px;max-height:min(180px,25vh);resize:none;field-sizing:content;min-width:0}
+#etexto::placeholder{white-space:nowrap}
 #ctx{display:flex;gap:8px;align-items:center;font-size:14px}#ctx span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#adj{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}#adj span{padding:2px 2px 2px 8px;background:#ffffe1;border:1px solid #999;overflow-wrap:anywhere}
+#adj{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;max-height:96px;overflow-y:auto}#adj span{display:flex;gap:6px;align-items:center;max-width:100%;padding:2px 2px 2px 8px;background:#ffffe1;border:1px solid #999}
+#adj i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#adj button{flex:none}
+.para{display:flex;gap:8px;align-items:center}.para input{flex:1}
 #buscar{margin-bottom:8px}
 [hidden]{display:none!important}
 fieldset{margin:0;padding:4px 10px 8px;border:1px solid #aaa;display:flex;flex-wrap:wrap;gap:4px 16px}
 fieldset label{display:flex;gap:6px;align-items:center;min-height:30px}
 fieldset input{width:18px;height:18px}
 #hechos summary{cursor:pointer;padding:8px 0;color:#1b4f8c;font-weight:bold}
-dialog{padding:0;width:min(380px,92vw)}dialog::backdrop{background:rgba(11,46,92,.75)}
+dialog{padding:0;width:min(380px,92vw)}dialog.win{overflow:auto}dialog::backdrop{background:rgba(11,46,92,.75)}
 dialog .body{display:grid;gap:10px}dialog p{margin:0}dialog button{min-height:46px;font-weight:bold}
 #goals li,#done li,#meets li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed #9a9a9a}
 #goals label,#done label{display:flex;gap:8px;align-items:center;flex:1 1 45%;min-height:36px}
@@ -111,27 +115,58 @@ small{color:#444;font-size:13px}
 .empty{color:#555;font-style:italic;border:0!important}
 .lcd{background:#0a140a;color:#7dff6b;font:bold clamp(30px,6vw,44px)/1.1 "Courier New",monospace;padding:10px 14px;border:3px inset #888;text-shadow:0 0 6px #3f3}
 #ncuando{font-weight:bold;margin-top:10px}
-#msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);margin:0;max-width:90vw;padding:6px 14px;font-size:14px;background:#ffffe1;border:1px solid #000;box-shadow:2px 2px 4px rgba(0,0,0,.3)}#msg:empty{display:none}
+#msg{position:fixed;z-index:6;pointer-events:none;width:max-content;overflow-wrap:anywhere;bottom:14px;left:50%;transform:translateX(-50%);margin:0;max-width:90vw;padding:6px 14px;font-size:14px;background:#ffffe1;border:1px solid #000;box-shadow:2px 2px 4px rgba(0,0,0,.3)}#msg:empty{display:none}
 #app{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #ios ol{list-style:decimal;padding-inline-start:22px;display:grid;gap:8px}
 #tabs{display:none}
-/* En el celular: una sección a la vez, con pestañas abajo */
-@media(max-width:860px){
- body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
- header .wrap{gap:4px 12px;padding-block:calc(10px + env(safe-area-inset-top)) 10px}
- .seal{width:64px;height:64px}h1{font-size:34px;margin-bottom:4px;letter-spacing:-1px}
- header .wrap>div{flex:1}#app{margin-top:6px}#app button{padding:0 10px;font-size:14px}
- .wrap{padding-inline:8px}.body{padding:8px}main{gap:0}
+/* En el celular (también acostado): una sección a la vez, con pestañas abajo */
+@media(max-width:860px),(max-height:500px){
+ body{--tabs:56px;padding-bottom:calc(var(--tabs) + 10px + env(safe-area-inset-bottom))}
+ .wrap{width:100%;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ header .wrap{gap:4px 10px;padding-block:calc(8px + env(safe-area-inset-top)) 8px}
+ .seal{width:52px;height:52px}h1{font-size:34px;margin:0;letter-spacing:-1px}
+ header .wrap>div{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+ header label{flex:1 1 130px;max-width:260px}
+ #app{margin:0;flex-basis:100%}#app:not(:has(>:not([hidden]))){display:none}#app button{padding:0 7px;font-size:13px}
+ .bar h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .body{padding:8px}main{gap:0}
  [data-t]{display:none}
- [data-tab=bitacora] [data-t=bitacora],[data-tab=objetivos] [data-t=objetivos],[data-tab=reuniones] [data-t=reuniones]{display:block}
- #entries{height:max(240px,calc(100dvh - 370px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
- #tabs{display:flex;position:fixed;inset:auto 0 0;z-index:5;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(#6aa6e0,#3d7fc4 48%,#2a68ad 50%,#1f5a9c);border-top:1px solid #0b2e5c}
- #tabs a{flex:1;min-height:56px;display:grid;place-content:center;text-align:center;color:#fff;font-size:13px;font-weight:bold;text-decoration:none;text-shadow:0 1px 2px #000}
+ [data-tab=objetivos] [data-t=objetivos],[data-tab=reuniones] [data-t=reuniones]{display:block}
+ /* Bitácora: el chat ocupa justo lo que sobra; nada queda detrás de las pestañas */
+ [data-tab=bitacora]{min-height:100dvh}
+ [data-tab=bitacora],[data-tab=bitacora] :is(main,[data-t=bitacora],[data-t=bitacora]>.body,#chat){display:flex;flex-direction:column;align-items:stretch}
+ [data-tab=bitacora] :is(main,[data-t=bitacora],[data-t=bitacora]>.body,#chat){flex:1 0 auto}
+ [data-tab=bitacora] header .wrap,[data-tab=bitacora] main{margin-inline:auto}
+ [data-tab=bitacora] aside{display:none}
+ #entries{flex:1 1 0;height:auto;min-height:60px}
+ #adj{max-height:56px}#fe .row>textarea{max-height:min(180px,20vh)}
+ #fe{padding:6px;margin-top:6px}#buscar{margin-bottom:6px}
+ #tabs{display:flex;position:fixed;inset:auto 0 0;z-index:5;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:linear-gradient(#6aa6e0,#3d7fc4 48%,#2a68ad 50%,#1f5a9c);border-top:1px solid #0b2e5c}
+ #tabs a{flex:1;min-height:var(--tabs);display:grid;place-content:center;text-align:center;color:#fff;font-size:13px;font-weight:bold;text-decoration:none;text-shadow:0 1px 2px #000}
  #tabs a span{display:block;font-size:20px;line-height:1.2}
  #tabs a[aria-current]{background:rgba(11,46,92,.65);box-shadow:inset 0 3px #ffb300}
- #msg{bottom:calc(70px + env(safe-area-inset-bottom))}
+ #msg{bottom:auto;top:calc(8px + env(safe-area-inset-top))} /* arriba, para no tapar Enviar */
 }
-@media(pointer:coarse){#fe small{display:none}}
+/* Poca altura (acostado o con el teclado abierto): el chat primero */
+@media(max-height:500px){
+ body{--tabs:40px}
+ #tabs a{display:flex;gap:6px;align-items:center;justify-content:center}
+ [data-tab=bitacora] header,[data-tab=bitacora] [data-t=bitacora]>.bar{display:none}
+ [data-tab=bitacora]{padding-top:calc(6px + env(safe-area-inset-top))}
+}
+@media(max-width:480px){
+ #entries li{max-width:92%}
+ #goals label,#done label{flex-basis:100%}
+ #goals small,#done small{flex:1 1 70px;order:1}#goals button,#done button{order:2}
+}
+@media(pointer:coarse){
+ #fe small{display:none}
+ button,input:not([type=checkbox]),select,#fe .row>textarea{min-height:42px}
+ .x,#entries button,#adj button,#goals [data-no],#done [data-no]{min-height:40px;min-width:40px}
+ #entries .cita{min-height:36px}
+ .menu summary{min-width:40px;min-height:36px;display:grid;place-content:center end}
+ fieldset label,#goals label,#done label{min-height:42px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="wrap">
@@ -164,7 +199,7 @@ small{color:#444;font-size:13px}
      <button type="button" id="clip" aria-label="Adjuntar fotos, videos, audios o documentos" title="Adjuntar (también puedes pegar o arrastrar)">📎</button>
      <input type="file" id="efiles" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv" hidden>
      <button type="button" id="mic" aria-label="Grabar audio" title="Grabar audio">🎤</button>
-     <textarea id="etexto" rows="1" maxlength="10000" enterkeyhint="send" aria-label="Mensaje" placeholder="Escribe un mensaje…"></textarea>
+     <textarea id="etexto" rows="1" maxlength="10000" enterkeyhint="send" aria-label="Mensaje" placeholder="Mensaje…"></textarea>
      <button>Enviar</button>
     </div>
     <small>Enter envía, Shift+Enter hace otra línea.</small>
@@ -185,7 +220,7 @@ small{color:#444;font-size:13px}
    <div class="body">
     <form id="fg">
      <input id="gtexto" required placeholder="Objetivo para la próxima reunión">
-     <div class="row"><select id="gquien" aria-label="Responsable"><option value="">Responsable: yo</option><option>Potus</option><option>Yittan</option><option>Ingrid</option><option value="Todos">Todos (uno a cada quien)</option></select><input type="date" id="gpara" aria-label="Para cuándo"><button>Añadir</button></div>
+     <div class="row"><select id="gquien" aria-label="Responsable"><option value="">Responsable: yo</option><option>Potus</option><option>Yittan</option><option>Ingrid</option><option value="Todos">Todos (uno a cada quien)</option></select><label class="para">Para el <input type="date" id="gpara"></label><button>Añadir</button></div>
     </form>
     <ul id="goals"></ul>
     <details id="hechos" hidden><summary></summary><ul id="done"></ul></details>
@@ -372,10 +407,14 @@ const patch=(k,id,row)=>api(T[k]+'?id=eq.'+encodeURIComponent(id),{method:'PATCH
 
 // Redacción: adjuntos, respuesta o edición en curso
 let adj=[],cita=null,edita=null;
+// iPhones sin field-sizing: la caja crece a mano
+const alto=()=>{if(CSS.supports('field-sizing','content'))return;const t=$('etexto');t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+$('etexto').addEventListener('input',alto);$('fe').addEventListener('reset',()=>setTimeout(alto));
 function ctx(){
+ alto();
  $('ctx').hidden=!cita&&!edita;$('ctx').firstElementChild.textContent=edita?'Editando tu mensaje':cita?`Respondiendo a ${cita.autor}: ${cita.texto}`:'';
  $('adj').hidden=!adj.length;
- $('adj').innerHTML=adj.map((f,i)=>`<span>${esc(f.name)} <button type="button" data-quita="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span>`).join('')}
+ $('adj').innerHTML=adj.map((f,i)=>`<span><i>${esc(f.name)}</i><button type="button" data-quita="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span>`).join('')}
 const cancelar=()=>{if(edita)$('etexto').value=edita.borrador;edita=cita=null;ctx()};
 const adjuntar=fs=>{for(const f of fs)f.size>MAX?say(`${f.name} pesa más de 50 MB. Súbelo a YouTube o Drive y pega el enlace.`,1):adj.push(f);ctx()};
 $('clip').onclick=()=>$('efiles').click();
@@ -449,7 +488,10 @@ $('fm').addEventListener('submit',guard(async()=>{
 let bT;
 $('buscar').addEventListener('input',()=>{clearTimeout(bT);bT=setTimeout(()=>{lim=PAG;alFondo=1;load()},300)});
 $('nuevos').onclick=fondo;
-$('entries').addEventListener('scroll',()=>{if(cerca())$('nuevos').hidden=true});
+let abajo=true;
+$('entries').addEventListener('scroll',()=>{if(abajo=cerca())$('nuevos').hidden=true});
+// Al abrir el teclado, girar el teléfono o crecer la redacción, lo último sigue a la vista
+new ResizeObserver(()=>{if(abajo)fondo()}).observe($('entries'));
 $('entries').addEventListener('toggle',e=>{if(e.target.open)e.target.closest('li').scrollIntoView({block:'nearest'})},true);
 
 const ACC={
@@ -507,7 +549,7 @@ const VAPID='BExm2WUtjFnQvK3l7-DojjhgX5y4GrnEJy9_SoVUkGHcxApxv5bJwvvrk-s-QW6Dspa
 const rpc=(f,b)=>api('rpc/'+f,{method:'POST',body:JSON.stringify(b)});
 const quiere=v=>{try{if(v===undefined)return localStorage.getItem('ldsa-avisos')==='si';localStorage.setItem('ldsa-avisos',v?'si':'no')}catch{return false}};
 const pintaAvisos=()=>{const si=PUSH&&Notification.permission==='granted'&&quiere();
- $('avisos').hidden=!PUSH;$('avisos').textContent=si?'🔔 Notificaciones activas':'🔕 Activar notificaciones';$('avisos').setAttribute('aria-pressed',si)};
+ $('avisos').hidden=!PUSH;$('avisos').textContent=si?'🔔 Avisos activos':'🔕 Activar avisos';$('avisos').setAttribute('aria-pressed',si)};
 async function suscribir(){
  const {pushManager:pm}=await navigator.serviceWorker.ready;
  const s=await pm.getSubscription()||await pm.subscribe({userVisibleOnly:true,applicationServerKey:VAPID});
@@ -536,7 +578,7 @@ const visto=async()=>{if(document.hidden||!('serviceWorker' in navigator))return
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
  navigator.serviceWorker.addEventListener('message',({data:d})=>{
-  if(d.abrir)location.hash=d.ir;else if(d.ir!==document.body.dataset.tab||innerWidth>860&&d.ir!==SEC[0])say(d.aviso);
+  if(d.abrir)location.hash=d.ir;else if(d.ir!==document.body.dataset.tab||!$('tabs').offsetHeight&&d.ir!==SEC[0])say(d.aviso);
   load()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();visto().catch(()=>{})}});visto().catch(()=>{})}
 pintaAvisos();avisar();

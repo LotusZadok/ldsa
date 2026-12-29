@@ -179,6 +179,22 @@ def pagina(pg):
         assert pg.evaluate('document.documentElement.scrollWidth') <= 360, 'se desborda en celular: ' + t
         if len(sys.argv) > 1: pg.screenshot(path=sys.argv[1].replace('.png', f'-{t}.png'))
     pg.go_back(); expect(pg.locator('#goals')).to_be_visible()
+
+    # De teléfono mínimo a tableta, acostado y con teclado abierto: Enviar nunca queda tras las pestañas ni se corta nada
+    DB['ldsa_goals'].append(dict(id='g3', texto='W' * 90, quien='Potus', para='2025-01-01', hecho=False, creado=iso(ahora)))
+    DB['ldsa_entries'].append(msg(900, 'Potus', 'https://x.com/' + 'a' * 200, datetime.now(timezone.utc)))
+    pg.evaluate("dispatchEvent(new Event('focus'))"); expect(pg.locator('[data-g=g3]')).to_be_visible()
+    for w, h in ((280, 653), (320, 568), (360, 640), (390, 844), (430, 932), (768, 1024), (844, 390), (932, 430), (360, 400), (320, 300)):
+        pg.set_viewport_size(dict(width=w, height=h))
+        for t in ('objetivos', 'reuniones', 'bitacora'):
+            pg.click(f'#tabs a[href="#{t}"]'); expect(pg.locator('body')).to_have_attribute('data-tab', t)
+            cortado = pg.evaluate('''[...document.querySelectorAll('.win,.body,.body li,.body span')].filter(n=>n.checkVisibility()
+              &&getComputedStyle(n).display!='inline'&&n.scrollWidth>n.clientWidth+1).map(n=>n.outerHTML.slice(0,80))''')
+            assert pg.evaluate('document.documentElement.scrollWidth') <= w and not cortado, (w, h, t, cortado)
+        pg.fill('#etexto', 'linea\n' * 8)
+        assert pg.evaluate('fe.getBoundingClientRect().bottom<=tabs.getBoundingClientRect().top'), f'Enviar tapado en {w}x{h}'
+        pg.wait_for_function('entries.scrollHeight-entries.scrollTop-entries.clientHeight<5')
+        pg.fill('#etexto', '')
     if len(sys.argv) > 1: pg.screenshot(path=sys.argv[1].replace('.png', '-cel.png'), full_page=True)
     assert not errores, errores
 

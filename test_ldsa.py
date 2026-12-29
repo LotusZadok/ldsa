@@ -1,5 +1,6 @@
 """Prueba la página y recordatorios.gs contra un Supabase falso (no toca datos reales).
-pip install playwright && python test_ldsa.py [captura.png]"""
+pip install playwright && python test_ldsa.py [captura.png]
+Los avisos se prueban aparte: node --test test_avisos.mjs"""
 import sys, uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -163,8 +164,21 @@ def pagina(pg):
     assert abs(dif - timedelta(days=7)) < timedelta(hours=2), dif
     expect(pg.locator('#agendar')).to_have_text('Agendar LDSA #12')
 
+    assert r['creado_por'] == DB['ldsa_goals'][-1]['creado_por'] == 'Potus'
+
+    # Cada quien con su color
+    color = lambda q: pg.locator(f'#entries li[data-q={q}]').last.evaluate('n=>getComputedStyle(n).backgroundColor')
+    assert len({color(q) for q in ('Potus', 'Yittan', 'Ingrid')}) == 3
+
+    # Celular: una sección a la vez, y atrás vuelve a la anterior
     pg.set_viewport_size(dict(width=360, height=740))
-    assert pg.evaluate('document.documentElement.scrollWidth') <= 360, 'se desborda en celular'
+    for t, sel in (('bitacora', '#entries'), ('objetivos', '#goals'), ('reuniones', '#meets')):
+        pg.click(f'#tabs a[href="#{t}"]')
+        for otro in ('#entries', '#goals', '#meets'):
+            (expect(pg.locator(otro)).to_be_visible if otro == sel else expect(pg.locator(otro)).to_be_hidden)()
+        assert pg.evaluate('document.documentElement.scrollWidth') <= 360, 'se desborda en celular: ' + t
+        if len(sys.argv) > 1: pg.screenshot(path=sys.argv[1].replace('.png', f'-{t}.png'))
+    pg.go_back(); expect(pg.locator('#goals')).to_be_visible()
     if len(sys.argv) > 1: pg.screenshot(path=sys.argv[1].replace('.png', '-cel.png'), full_page=True)
     assert not errores, errores
 

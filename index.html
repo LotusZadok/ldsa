@@ -1,8 +1,15 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<meta name="theme-color" content="#1b5aa3"><meta name="apple-mobile-web-app-title" content="LDSA">
 <title>LDSA bitácora</title>
 <style>
 :root{color-scheme:light}
+/* El color de cada quien: fuerte (borde), suave (fondo) y texto legible */
+[data-q]{--c:#a9bfd6;--s:#fff;--t:#1b4f8c}
+[data-q=Potus]{--c:#5a7426;--s:#e0e9cb;--t:#3d5215}
+[data-q=Yittan]{--c:#e8559a;--s:#ffe0ed;--t:#a01555}
+[data-q=Ingrid]{--c:#e8b900;--s:#fff5bd;--t:#695000}
 *{box-sizing:border-box;min-width:0}
 html{background:#d6e6f5}
 body{margin:0;min-height:100vh;color:#000;font:15px/1.5 Tahoma,Verdana,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:40px;
@@ -44,17 +51,17 @@ ol,ul{list-style:none;margin:0;padding:0}
 .x.arm{color:#fff;border-color:#8b1a0a;background:linear-gradient(#e8735b,#c0391b)}
 #chat{position:relative}
 #entries{height:min(62vh,640px);overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;padding:10px;background:#f4f8fc;border:1px solid #7a7a7a}
-#entries li{width:fit-content;max-width:85%;margin:0 0 10px;padding:6px 10px;background:#fff;border:1px solid #a9bfd6;border-radius:3px}
-#entries li.yo{margin-inline-start:auto;background:#dcedfd;border-color:#6aa6e0}
+#entries li{width:fit-content;max-width:85%;margin:0 0 10px;padding:6px 10px;background:var(--s);border:1px solid var(--c);border-inline-start-width:5px;border-radius:3px}
+#entries li.yo{margin-inline-start:auto;border-inline-width:1px 5px}
 #entries li.dia{margin:14px auto 10px;padding:0 10px;border:0;background:none;color:#444;font-size:13px;font-weight:bold}
 #entries li.empty{background:none}
 #entries li.ver{outline:2px solid #ff8a00}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#444;font-size:13px}.meta b{color:#1b4f8c;font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#444;font-size:13px}.meta b{color:var(--t);font-size:14px}
 #entries p{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 0}
 #entries button,#adj button{min-height:30px;padding:0 9px;font-size:14px}
-#entries .cita{display:block;width:100%;margin-top:4px;padding:3px 8px;text-align:start;font-size:13px;background:#ffffe1;border:0;border-inline-start:3px solid #ff8a00;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#entries .cita{display:block;width:100%;margin-top:4px;padding:3px 8px;text-align:start;font-size:13px;background:#ffffe1;border:0;border-inline-start:4px solid var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acc,.rs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-#entries .rs button.yo{border-color:#1d4f8a;background:#cfe6fb}
+#entries .rs button.yo{border:2px solid var(--c);background:var(--s)}
 .menu{margin-inline-start:auto}
 .menu summary{list-style:none;cursor:pointer;padding:0 8px;min-height:24px;font-weight:bold}
 .menu summary::-webkit-details-marker{display:none}
@@ -65,6 +72,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 .files figure{margin:0;width:340px;max-width:100%;font-size:13px;overflow-wrap:anywhere}
 .files video{display:block;width:100%;height:200px;background:#000}
 .files audio{display:block;width:100%}
+#entries li:has(figure){width:min(370px,85%)}
 #clip,#mic{padding-inline:9px}
 #goals [data-no],#done [data-no]{min-height:30px;padding:0 9px;font-size:14px}
 @media(max-width:480px){#fe .row{gap:4px}#fe .row>button{padding-inline:7px}}
@@ -87,6 +95,10 @@ dialog .body{display:grid;gap:10px}dialog p{margin:0}dialog button{min-height:46
 #goals li,#done li,#meets li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed #9a9a9a}
 #goals label,#done label{display:flex;gap:8px;align-items:center;flex:1 1 45%;min-height:36px}
 #goals input,#done input{width:18px;height:18px;flex:none}
+#goals li,#done li{border-inline-start:6px solid var(--c);padding-inline-start:10px;margin-bottom:4px}
+#goals li.empty{padding-inline-start:0}
+#goals small b,#done small b{color:var(--t)}
+#yo button,#quien{background:var(--s);border:2px solid var(--c);color:var(--t);font-weight:bold}
 #goals small,#done small{flex-basis:100%;padding-inline-start:26px}
 #meets span{flex:1 1 40%}
 #meets a{font-size:14px}
@@ -100,6 +112,26 @@ small{color:#444;font-size:13px}
 .lcd{background:#0a140a;color:#7dff6b;font:bold clamp(30px,6vw,44px)/1.1 "Courier New",monospace;padding:10px 14px;border:3px inset #888;text-shadow:0 0 6px #3f3}
 #ncuando{font-weight:bold;margin-top:10px}
 #msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);margin:0;max-width:90vw;padding:6px 14px;font-size:14px;background:#ffffe1;border:1px solid #000;box-shadow:2px 2px 4px rgba(0,0,0,.3)}#msg:empty{display:none}
+#app{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#ios ol{list-style:decimal;padding-inline-start:22px;display:grid;gap:8px}
+#tabs{display:none}
+/* En el celular: una sección a la vez, con pestañas abajo */
+@media(max-width:860px){
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ header .wrap{gap:4px 12px;padding-block:calc(10px + env(safe-area-inset-top)) 10px}
+ .seal{width:64px;height:64px}h1{font-size:34px;margin-bottom:4px;letter-spacing:-1px}
+ header .wrap>div{flex:1}#app{margin-top:6px}#app button{padding:0 10px;font-size:14px}
+ .wrap{padding-inline:8px}.body{padding:8px}main{gap:0}
+ [data-t]{display:none}
+ [data-tab=bitacora] [data-t=bitacora],[data-tab=objetivos] [data-t=objetivos],[data-tab=reuniones] [data-t=reuniones]{display:block}
+ #entries{height:max(240px,calc(100dvh - 370px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+ #tabs{display:flex;position:fixed;inset:auto 0 0;z-index:5;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(#6aa6e0,#3d7fc4 48%,#2a68ad 50%,#1f5a9c);border-top:1px solid #0b2e5c}
+ #tabs a{flex:1;min-height:56px;display:grid;place-content:center;text-align:center;color:#fff;font-size:13px;font-weight:bold;text-decoration:none;text-shadow:0 1px 2px #000}
+ #tabs a span{display:block;font-size:20px;line-height:1.2}
+ #tabs a[aria-current]{background:rgba(11,46,92,.65);box-shadow:inset 0 3px #ffb300}
+ #msg{bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+@media(pointer:coarse){#fe small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="wrap">
@@ -112,11 +144,12 @@ small{color:#444;font-size:13px}
  <div>
   <h1>LDSA</h1>
   <label for="quien">Soy: <select id="quien"><option>Potus</option><option>Yittan</option><option>Ingrid</option></select></label>
+  <div id="app"><button type="button" id="instalar" hidden>📲 Instalar app</button><button type="button" id="avisos" hidden></button></div>
  </div>
 </div></header>
 
 <main class="wrap">
- <section class="win">
+ <section class="win" data-t="bitacora">
   <div class="bar"><h2>Bitácora.txt - Bloc de notas</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="body">
    <input type="search" id="buscar" placeholder="Buscar en la bitácora…" aria-label="Buscar en la bitácora">
@@ -139,7 +172,7 @@ small{color:#444;font-size:13px}
   </div>
  </section>
  <aside>
-  <section class="win" aria-live="polite">
+  <section class="win" data-t="reuniones" aria-live="polite">
    <div class="bar"><h2>Próxima reunión</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
    <div class="body">
     <div class="lcd" id="cuenta">--:--</div>
@@ -147,7 +180,7 @@ small{color:#444;font-size:13px}
     <small id="npend"></small>
    </div>
   </section>
-  <section class="win">
+  <section class="win" data-t="objetivos">
    <div class="bar"><h2>Objetivos</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
    <div class="body">
     <form id="fg">
@@ -158,12 +191,12 @@ small{color:#444;font-size:13px}
     <details id="hechos" hidden><summary></summary><ul id="done"></ul></details>
    </div>
   </section>
-  <section class="win">
+  <section class="win" data-t="reuniones">
    <div class="bar"><h2>Reuniones - Calendario</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
    <div class="body">
     <form id="fm">
      <div class="row"><input type="datetime-local" id="mcuando" required aria-label="Fecha y hora"></div>
-     <fieldset><legend>Recordar por correo</legend>
+     <fieldset><legend>Recordar por correo y notificación</legend>
       <label><input type="checkbox" name="aviso" value="1440" checked>1 día antes</label>
       <label><input type="checkbox" name="aviso" value="180">3 horas antes</label>
       <label><input type="checkbox" name="aviso" value="60" checked>1 hora antes</label>
@@ -176,6 +209,15 @@ small{color:#444;font-size:13px}
   </section>
  </aside>
 </main>
+<nav id="tabs" aria-label="Secciones"><a href="#bitacora"><span aria-hidden="true">💬</span>Bitácora</a><a href="#objetivos"><span aria-hidden="true">🎯</span>Objetivos</a><a href="#reuniones"><span aria-hidden="true">📅</span>Reuniones</a></nav>
+<dialog id="ios" class="win" aria-labelledby="iost">
+ <div class="bar"><h2 id="iost">Instalar en iPhone</h2></div>
+ <form method="dialog" class="body" style="margin:0;border:0"><ol>
+  <li>En Safari toca <b>Compartir</b> (a veces está dentro de <b>⋯</b>).</li>
+  <li>Elige <b>Agregar a inicio</b>.</li>
+  <li>Abre LDSA desde el ícono nuevo, elige tu nombre y acepta las notificaciones.</li></ol>
+  <button>Entendido</button></form>
+</dialog>
 <dialog id="yo" class="win" aria-labelledby="yot">
  <div class="bar"><h2 id="yot">¿Quién eres?</h2></div>
  <div class="body"><p>Elige tu nombre para entrar. Se recuerda en este dispositivo.</p></div>
@@ -198,13 +240,16 @@ const EQUIPO=[...$('quien').options].map(o=>o.value);
 let msgT;
 const say=(t,keep)=>{$('msg').textContent=t;clearTimeout(msgT);if(t&&!keep)msgT=setTimeout(()=>$('msg').textContent='',4000)};
 const quien=()=>$('quien').value;
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const PUSH='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 // Sin cuentas: la identidad es de palabra. Lo que no es de nadie del equipo (datos viejos) lo puede tocar cualquiera.
 const mio=n=>n===quien()||!EQUIPO.includes(n);
-const soy=n=>{$('quien').value=n;try{localStorage.setItem('ldsa-quien',n)}catch{}$('yo').close();render()};
+const soy=n=>{$('quien').value=n;$('quien').dataset.q=n;try{localStorage.setItem('ldsa-quien',n)}catch{}$('yo').close();render();avisar()};
 const pedir=()=>{if(!quien()&&!$('yo').open)$('yo').showModal()};
 $('quien').value='';try{$('quien').value=localStorage.getItem('ldsa-quien')||''}catch{}
+$('quien').dataset.q=quien();
 $('quien').addEventListener('change',()=>soy(quien()));
-for(const n of EQUIPO){const b=document.createElement('button');b.textContent=n;b.onclick=()=>soy(n);$('yo').lastElementChild.append(b)}
+for(const n of EQUIPO){const b=document.createElement('button');b.textContent=b.dataset.q=n;b.onclick=()=>{soy(n);if(APP&&PUSH&&Notification.permission==='default')activar()};$('yo').lastElementChild.append(b)}
 $('yo').addEventListener('close',pedir); // Esc no sirve para saltárselo
 pedir();
 
@@ -259,9 +304,9 @@ function mensaje(e){
  const id=esc(e.id),act=(x,t)=>`<button type="button" data-act="${x}" data-id="${id}">${t}</button>`;
  const re=(em,t,c='')=>`<button type="button" data-re="${esc(em)}" data-id="${id}"${c}>${t}</button>`;
  const rs=Object.entries(e.reacciones||{}).filter(([,q])=>q.length).map(([em,q])=>re(em,esc(em)+' '+q.length,` class="${q.includes(quien())?'yo':''}" title="${esc(q.join(', '))}"`)).join('');
- return `<li class="${e.autor===quien()?'yo':''}"><div class="meta"><b>${esc(e.autor||'alguien')}</b><span>${esc(fT(e.creado))}${e.editado?' · editado':''}${e.fecha&&e.fecha!==dia(e.creado)?' · sobre el '+esc(fD(e.fecha)):''}</span>`
+ return `<li data-q="${esc(e.autor)}" class="${e.autor===quien()?'yo':''}"><div class="meta"><b>${esc(e.autor||'alguien')}</b><span>${esc(fT(e.creado))}${e.editado?' · editado':''}${e.fecha&&e.fecha!==dia(e.creado)?' · sobre el '+esc(fD(e.fecha)):''}</span>`
  +`<details class="menu" name="menu"><summary aria-label="Opciones del mensaje">⋯</summary><div class="acc">${EMO.map(x=>re(x,x)).join('')}</div><div class="acc">${act('responder','Responder')}${e.texto?act('copiar','Copiar'):''}${mio(e.autor)?act('editar','Editar')+del('entries',e.id):''}</div></details></div>`
- +(e.cita?`<button type="button" class="cita" data-act="ir" data-id="${esc(e.cita.id)}"><b>${esc(e.cita.autor)}:</b> ${esc(e.cita.texto)}</button>`:'')
+ +(e.cita?`<button type="button" class="cita" data-q="${esc(e.cita.autor)}" data-act="ir" data-id="${esc(e.cita.id)}"><b>${esc(e.cita.autor)}:</b> ${esc(e.cita.texto)}</button>`:'')
  +(e.texto?`<p>${enlaces(e.texto)}</p>`:'')
  +(e.archivos?.length?`<div class="files">${e.archivos.map(archivo).join('')}</div>`:'')
  +(rs?`<div class="rs">${rs}</div>`:'')+'</li>'}
@@ -292,7 +337,7 @@ function renderChat(){
 
 // hecho = cerrado; fallido = se cerró sin cumplirse
 const objetivo=g=>{const late=!g.hecho&&g.para&&g.para<today(),m=mio(g.quien),no=g.hecho&&g.fallido;
- return `<li class="${no?'fallido':g.hecho?'done':late?'late':''}"><label${m?'':` title="Solo ${esc(g.quien)} puede marcarlo"`}><input type="checkbox" data-g="${esc(g.id)}"${g.hecho&&!no?' checked':''}${m?'':' disabled'}><span>${esc(g.texto)}</span></label>${m?`<button type="button" data-no="${esc(g.id)}" aria-pressed="${!!no}">${no?'Reabrir':'No cumplido'}</button>`+del('goals',g.id):''}<small>${esc(g.quien||'equipo')}${g.para?' · para el '+esc(fD(g.para)):''}${no?' · no cumplido':late?' · atrasado':''}</small></li>`};
+ return `<li data-q="${esc(g.quien)}" class="${no?'fallido':g.hecho?'done':late?'late':''}"><label${m?'':` title="Solo ${esc(g.quien)} puede marcarlo"`}><input type="checkbox" data-g="${esc(g.id)}"${g.hecho&&!no?' checked':''}${m?'':' disabled'}><span>${esc(g.texto)}</span></label>${m?`<button type="button" data-no="${esc(g.id)}" aria-pressed="${!!no}">${no?'Reabrir':'No cumplido'}</button>`+del('goals',g.id):''}<small><b>${esc(g.quien||'equipo')}</b>${g.para?' · para el '+esc(fD(g.para)):''}${no?' · no cumplido':late?' · atrasado':''}</small></li>`};
 let firma;
 function render(){
  if(!listo)return;
@@ -304,7 +349,7 @@ function render(){
   $('done').innerHTML=S.done.map(objetivo).join('');
   const past=S.meetings.filter(m=>!up.includes(m)).sort((a,b)=>new Date(b.cuando)-new Date(a.cuando)).slice(0,3);
   $('meets').innerHTML=[...up,...past].map(m=>{const u=up.includes(m);
-   return `<li class="${u?'':'past'}"><b>${esc(titulo(m))}</b><span>${esc(fD(m.cuando))}, ${esc(fT(m.cuando))}</span>${del('meetings',m.id)}${u?`<small>${m.avisos?'Correo: '+esc(m.avisos.map(a=>AV[a]||a+' min').join(', '))+' antes · ':''}<a href="${esc(gcal(m))}" target="_blank" rel="noopener">Añadir a mi Google Calendar</a></small>`:''}</li>`}).join('')||'<li class="empty">Nada agendado.</li>';
+   return `<li class="${u?'':'past'}"><b>${esc(titulo(m))}</b><span>${esc(fD(m.cuando))}, ${esc(fT(m.cuando))}</span>${del('meetings',m.id)}${u?`<small>${m.avisos?'Aviso: '+esc(m.avisos.map(a=>AV[a]||a+' min').join(', '))+' antes · ':''}<a href="${esc(gcal(m))}" target="_blank" rel="noopener">Añadir a mi Google Calendar</a></small>`:''}</li>`}).join('')||'<li class="empty">Nada agendado.</li>';
  }
  $('agendar').textContent='Agendar LDSA #'+siguiente();
  const c=$('mcuando');
@@ -394,12 +439,12 @@ $('fe').addEventListener('submit',async e=>{
  e.preventDefault();if($('fe').dataset.busy)return;
  $('etexto').readOnly=true;await parar();await enviar(e);$('etexto').readOnly=false;$('etexto').focus()});
 $('fg').addEventListener('submit',guard(()=>{const q=$('gquien').value||quien();
- return add('goals',(q==='Todos'?EQUIPO:[q]).map(quien=>({texto:$('gtexto').value.trim(),quien,para:$('gpara').value||null})))}));
+ return add('goals',(q==='Todos'?EQUIPO:[q]).map(q=>({texto:$('gtexto').value.trim(),quien:q,para:$('gpara').value||null,creado_por:quien()})))}));
 $('fm').addEventListener('submit',guard(async()=>{
  const avisos=[...document.querySelectorAll('[name=aviso]:checked')].map(c=>+c.value),cuando=new Date($('mcuando').value).toISOString();
- if(!avisos.length)throw new Error('Elige al menos un recordatorio por correo.');
+ if(!avisos.length)throw new Error('Elige al menos un recordatorio.');
  S.meetings=await api(T.meetings+'?select=*'); // por si alguien más acaba de agendar
- const numero=siguiente();await add('meetings',{cuando,numero,avisos});say(`LDSA #${numero} agendada.`)}));
+ const numero=siguiente();await add('meetings',{cuando,numero,avisos,creado_por:quien()});say(`LDSA #${numero} agendada.`)}));
 
 let bT;
 $('buscar').addEventListener('input',()=>{clearTimeout(bT);bT=setTimeout(()=>{lim=PAG;alFondo=1;load()},300)});
@@ -441,6 +486,60 @@ document.addEventListener('click',async e=>{
   if(edita?.id===id)cancelar();
   if(fs.length)await fetch(SB+'/storage/v1/object/ldsa',{method:'DELETE',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({prefixes:fs.map(f=>f.path)})}).catch(()=>{}); // libera espacio
   await load()}catch(err){say(err?.message||'No se pudo borrar.',1)}});
+
+// Pestañas (celular): la sección va en la dirección, así sirven el botón atrás y los avisos.
+const SEC=['bitacora','objetivos','reuniones'];
+const tab=()=>{const t=SEC.includes(location.hash.slice(1))?location.hash.slice(1):SEC[0];document.body.dataset.tab=t;
+ for(const a of $('tabs').children)a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ if(t===SEC[0])fondo();scrollTo(0,0)};
+addEventListener('hashchange',tab);tab();
+
+// Instalar: Android y PC preguntan solos; en iPhone hay que hacerlo a mano.
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+let inst=null;
+$('instalar').hidden=APP||!IOS;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('instalar').hidden=false});
+addEventListener('appinstalled',()=>$('instalar').hidden=true);
+$('instalar').onclick=async()=>{if(!inst)return $('ios').showModal();inst.prompt();await inst.userChoice;inst=null;$('instalar').hidden=true};
+
+// Notificaciones: este dispositivo queda anotado a nombre de quien lo usa. Las envía supabase/functions/avisar.
+const VAPID='BExm2WUtjFnQvK3l7-DojjhgX5y4GrnEJy9_SoVUkGHcxApxv5bJwvvrk-s-QW6DspainXcoOIGdH6a3y49tUMo';
+const rpc=(f,b)=>api('rpc/'+f,{method:'POST',body:JSON.stringify(b)});
+const quiere=v=>{try{if(v===undefined)return localStorage.getItem('ldsa-avisos')==='si';localStorage.setItem('ldsa-avisos',v?'si':'no')}catch{return false}};
+const pintaAvisos=()=>{const si=PUSH&&Notification.permission==='granted'&&quiere();
+ $('avisos').hidden=!PUSH;$('avisos').textContent=si?'🔔 Notificaciones activas':'🔕 Activar notificaciones';$('avisos').setAttribute('aria-pressed',si)};
+async function suscribir(){
+ const {pushManager:pm}=await navigator.serviceWorker.ready;
+ const s=await pm.getSubscription()||await pm.subscribe({userVisibleOnly:true,applicationServerKey:VAPID});
+ const {endpoint,keys}=s.toJSON();await rpc('ldsa_suscribir',{endpoint,...keys,quien:quien()})}
+// Al abrir o cambiar de nombre: renueva la suscripción si ya estaba activa.
+async function avisar(){if(PUSH&&quien()&&quiere()&&Notification.permission==='granted')await suscribir().catch(e=>say('No se pudieron renovar las notificaciones: '+e.message,1))}
+async function activar(){
+ const b=$('avisos');b.disabled=true;
+ try{
+  if(await Notification.requestPermission()!=='granted')throw new Error('Las notificaciones están bloqueadas. Permítelas en los ajustes del celular o del navegador.');
+  await suscribir();quiere(true);say('Listo, te llegarán las notificaciones.')
+ }catch(e){say(e?.message||'No se pudieron activar.',1)}
+ b.disabled=false;pintaAvisos()}
+async function desactivar(){
+ const b=$('avisos');b.disabled=true;
+ try{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();
+  if(s){await rpc('ldsa_desuscribir',{endpoint:s.endpoint});await s.unsubscribe()}
+  quiere(false);say('Este dispositivo ya no recibe notificaciones.')
+ }catch(e){say(e?.message||'No se pudieron desactivar.',1)}
+ b.disabled=false;pintaAvisos()}
+$('avisos').onclick=()=>!quien()?pedir():$('avisos').getAttribute('aria-pressed')==='true'?desactivar():activar();
+// Ya las está viendo: quita las notificaciones pendientes y el número del ícono.
+const visto=async()=>{if(document.hidden||!('serviceWorker' in navigator))return;
+ const r=await navigator.serviceWorker.getRegistration();for(const n of await r?.getNotifications?.()||[])n.close();
+ await navigator.clearAppBadge?.()};
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
+ navigator.serviceWorker.addEventListener('message',({data:d})=>{
+  if(d.abrir)location.hash=d.ir;else if(d.ir!==document.body.dataset.tab||innerWidth>860&&d.ir!==SEC[0])say(d.aviso);
+  load()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();visto().catch(()=>{})}});visto().catch(()=>{})}
+pintaAvisos();avisar();
 
 load();
 }

@@ -68,6 +68,13 @@ ol,ul{list-style:none;margin:0;padding:0}
 .menu summary::-webkit-details-marker{display:none}
 .menu[open]{flex-basis:100%;order:9}
 .menu[open] summary{text-align:end}
+/* Mensajes seguidos de la misma persona: pegados y sin repetir el nombre. La hora sale al abrir ⋯ */
+#entries li.sigue{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:start;margin-top:-7px}
+.sigue>*{grid-column:1}.sigue>.meta{grid-area:1/2}
+.sigue>.meta:has(.menu[open]){grid-column:1/-1}
+.sigue .meta:not(:has(.menu[open]))>span{display:none}
+.sigue .menu:not([open]) summary{margin-block:-6px}
+.sigue .meta b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .files{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .files img{height:110px;width:auto;max-width:100%;object-fit:contain;display:block;padding:4px;background:#fff;border:1px solid #999;box-shadow:2px 2px 0 #ccc}
 .files figure{margin:0;width:340px;max-width:100%;font-size:13px;overflow-wrap:anywhere}
@@ -335,11 +342,11 @@ const archivo=f=>{const u=esc(fileUrl(f.path)),n=esc(f.name);
  :/^audio\//.test(f.type)?`<figure><audio src="${u}" controls preload="metadata" aria-label="${n}"></audio><a href="${u}" target="_blank">${n}</a></figure>`
  :`<a class="doc" href="${u}" target="_blank">${n}</a>`};
 const EMO=['👍','❤️','😂','🔥','✅'];
-function mensaje(e){
+function mensaje(e,sigue){
  const id=esc(e.id),act=(x,t)=>`<button type="button" data-act="${x}" data-id="${id}">${t}</button>`;
  const re=(em,t,c='')=>`<button type="button" data-re="${esc(em)}" data-id="${id}"${c}>${t}</button>`;
  const rs=Object.entries(e.reacciones||{}).filter(([,q])=>q.length).map(([em,q])=>re(em,esc(em)+' '+q.length,` class="${q.includes(quien())?'yo':''}" title="${esc(q.join(', '))}"`)).join('');
- return `<li data-q="${esc(e.autor)}" class="${e.autor===quien()?'yo':''}"><div class="meta"><b>${esc(e.autor||'alguien')}</b><span>${esc(fT(e.creado))}${e.editado?' · editado':''}${e.fecha&&e.fecha!==dia(e.creado)?' · sobre el '+esc(fD(e.fecha)):''}</span>`
+ return `<li data-q="${esc(e.autor)}" class="${e.autor===quien()?'yo':''}${sigue?' sigue':''}"><div class="meta"><b>${esc(e.autor||'alguien')}</b><span>${esc(fT(e.creado))}${e.editado?' · editado':''}${e.fecha&&e.fecha!==dia(e.creado)?' · sobre el '+esc(fD(e.fecha)):''}</span>`
  +`<details class="menu" name="menu"><summary aria-label="Opciones del mensaje">⋯</summary><div class="acc">${EMO.map(x=>re(x,x)).join('')}</div><div class="acc">${act('responder','Responder')}${e.texto?act('copiar','Copiar'):''}${mio(e.autor)?act('editar','Editar')+del('entries',e.id):''}</div></details></div>`
  +(e.cita?`<button type="button" class="cita" data-q="${esc(e.cita.autor)}" data-act="ir" data-id="${esc(e.cita.id)}"><b>${esc(e.cita.autor)}:</b> ${esc(e.cita.texto)}</button>`:'')
  +(e.texto?`<p>${enlaces(e.texto)}</p>`:'')
@@ -359,9 +366,12 @@ let alFondo=1,ultimo,viejos=0;
 const cerca=()=>{const o=$('entries');return o.scrollHeight-o.scrollTop-o.clientHeight<80};
 const fondo=()=>{$('entries').scrollTop=$('entries').scrollHeight;$('nuevos').hidden=true};
 function renderChat(){
- const ol=$('entries'),pegado=alFondo||cerca(),alto=ol.scrollHeight,items=[];let d;
+ const ol=$('entries'),pegado=alFondo||cerca(),alto=ol.scrollHeight,items=[],busca=$('buscar').value.trim();let d,a;
  if(S.entries.length>=lim)items.push(['mas','<li class="dia"><button type="button" data-act="mas">Ver anteriores</button></li>']);
- for(const e of S.entries){const x=dia(e.creado);if(x!==d)items.push(['d'+(d=x),`<li class="dia">${esc(fD(x))}</li>`]);items.push([e.id,mensaje(e)])}
+ for(const e of S.entries){const x=dia(e.creado);if(x!==d)items.push(['d'+(d=x),`<li class="dia">${esc(fD(x))}</li>`]);
+  // mismo bloque: misma persona, sin nadie en medio y a menos de 5 min del anterior
+  else if(!busca&&a.autor===e.autor&&new Date(e.creado)-new Date(a.creado)<3e5){items.push([e.id,mensaje(e,1)]);a=e;continue}
+  items.push([e.id,mensaje(e)]);a=e}
  if(!S.entries.length)items.push(['vacio',`<li class="empty">${$('buscar').value.trim()?'Nada coincide con la búsqueda.':'Aún no hay mensajes. Escriban lo de la última reunión.'}</li>`]);
  sync(ol,items);
  const u=S.entries.at(-1)?.id;

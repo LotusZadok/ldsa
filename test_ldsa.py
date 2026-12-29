@@ -55,6 +55,17 @@ def pagina(pg):
     expect(pg.locator('#entries')).to_contain_text('mensaje 59')
     expect(pg.locator('#yo')).to_be_hidden()
 
+    # Mensajes seguidos en un bloque: lo corta otra persona, 5 minutos o una búsqueda
+    base = DB['ldsa_entries'][:]
+    t = ahora + timedelta(seconds=1)
+    DB['ldsa_entries'] += [msg(700 + i, q, 'bloque', t + timedelta(minutes=m)) for i, (q, m) in enumerate([('Ingrid', 0), ('Ingrid', 4), ('Ingrid', 8), ('Ingrid', 14), ('Potus', 15), ('Ingrid', 16)])]
+    pg.evaluate("dispatchEvent(new Event('focus'))"); expect(pg.locator('[data-k=m705]')).to_be_visible()
+    sigue = lambda: [pg.locator(f'[data-k=m{700 + i}]').evaluate("n=>n.classList.contains('sigue')") for i in range(6)]
+    if (t + timedelta(minutes=16)).astimezone().date() == ahora.astimezone().date(): assert sigue() == [False, True, True, False, False, False], sigue()
+    pg.fill('#buscar', 'bloque'); expect(pg.locator('#entries p')).to_have_count(6); assert not any(sigue())
+    pg.fill('#buscar', ''); DB['ldsa_entries'][:] = base
+    expect(pg.locator('[data-k=m705]')).to_have_count(0, timeout=8000)
+
     # Paginado, abre al fondo
     expect(pg.locator('text="mensaje 0"')).to_have_count(0)
     assert pg.evaluate('entries.scrollHeight-entries.scrollTop-entries.clientHeight') < 5

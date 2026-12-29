@@ -149,8 +149,17 @@ def pagina(pg):
     no.click(); expect(pg.locator('#goals [data-g=g1]')).to_be_visible(); assert estado() == (False, False)
     no.click(); expect(pg.locator('#done .fallido')).to_have_count(1)
     pg.locator('[data-g=g1]').click(); expect(pg.locator('#done .done')).to_have_count(1); assert estado() == (True, False)
+    # La fecha viene puesta con la próxima reunión; si se quita, se queda vacía, y vuelve para el siguiente objetivo
+    prox = datetime.fromisoformat(DB['ldsa_meetings'][0]['cuando']).astimezone().strftime('%Y-%m-%d')
+    expect(pg.locator('#gpara')).to_have_value(prox)
     pg.fill('#gtexto', 'para todos'); pg.select_option('#gquien', 'Todos'); pg.click('#fg button')
     expect(pg.locator('#goals li')).to_have_count(4)
+    assert DB['ldsa_goals'][-1]['para'] == prox
+    pg.fill('#gpara', ''); pg.wait_for_timeout(5500)  # pasa una recarga
+    expect(pg.locator('#gpara')).to_have_value('')
+    pg.fill('#gtexto', 'sin fecha'); pg.click('#fg button')
+    expect(pg.locator('#goals li')).to_have_count(5); expect(pg.locator('#gpara')).to_have_value(prox)
+    assert DB['ldsa_goals'][-1]['para'] is None
 
     # Reuniones: siguiente número, una semana después, al menos un aviso
     expect(pg.locator('#agendar')).to_have_text('Agendar LDSA #11')

@@ -391,6 +391,8 @@ function render(){
  if(!c.value&&document.activeElement!==c&&S.meetings.length){ // propone una semana después de la última
   const d=new Date(Math.max(...S.meetings.map(m=>+new Date(m.cuando))));do d.setDate(d.getDate()+7);while(d<Date.now());
   c.value=dia(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+ // Un objetivo vence en la próxima reunión, salvo que se cambie o se quite la fecha
+ const prox=up.find(m=>new Date(m.cuando)>Date.now());$('gpara').defaultValue=prox?dia(prox.cuando):'';
  renderNext();
 }
 setInterval(renderNext,30000);

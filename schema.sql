@@ -142,7 +142,17 @@ declare m public.ldsa_meetings; a int; begin
 end $$;
 select cron.schedule('ldsa-recordar', '*/5 * * * *', 'select public.ldsa_recordar()');
 
-revoke execute on function public.ldsa_avisar(jsonb), public.ldsa_recordar(), public.ldsa_nuevas(), public.ldsa_cambio() from public, anon, authenticated;
+-- Objetivos: aviso el día antes; si se atrasa, al día siguiente y luego cada semana. Todos los días a las 8 a. m. de Costa Rica.
+create or replace function public.ldsa_vencen()
+returns void language plpgsql security definer set search_path = '' as $$
+declare hoy date := (now() at time zone 'America/Costa_Rica')::date; f jsonb; begin
+  select jsonb_agg(jsonb_build_object('n', to_jsonb(g), 'tarde', g.para < hoy) order by g.para, g.creado) into f
+    from public.ldsa_goals g where not g.hecho and (g.para = hoy + 1 or (g.para < hoy and (hoy - g.para) % 7 = 1));
+  if f is not null then perform public.ldsa_avisar(jsonb_build_object('tabla', 'ldsa_goals', 'op', 'VENCE', 'filas', f)); end if;
+end $$;
+select cron.schedule('ldsa-vencen', '0 14 * * *', 'select public.ldsa_vencen()'); -- 14:00 UTC
+
+revoke execute on function public.ldsa_avisar(jsonb), public.ldsa_recordar(), public.ldsa_vencen(), public.ldsa_nuevas(), public.ldsa_cambio() from public, anon, authenticated;
 revoke execute on function public.ldsa_suscribir(text,text,text,text), public.ldsa_desuscribir(text) from public;
 grant execute on function public.ldsa_suscribir(text,text,text,text), public.ldsa_desuscribir(text) to anon;
 

@@ -17,7 +17,13 @@ export function avisos({ tabla, op, filas }) {
       for (const x of q) if (x !== n.autor && !o.reacciones?.[em]?.includes(x))
         di([n.autor], `${x} reaccionó ${em}`, resumen(n), 'r' + n.id + x, 'bitacora');
   }
-  if (tabla === 'ldsa_goals') {
+  // Una notificación por persona, aunque tenga varios. Lo que no es de nadie del equipo les llega a todos.
+  if (tabla === 'ldsa_goals' && op === 'VENCE') for (const p of EQUIPO) for (const tarde of [false, true]) {
+    const suyos = filas.filter(f => f.tarde === tarde && (f.n.quien === p || !EQUIPO.includes(f.n.quien))).map(f => f.n.texto), k = suyos.length;
+    if (k) di([p], (k > 1 ? `Tienes ${k} objetivos` : 'Tienes un objetivo') + (tarde ? ` atrasado${k > 1 ? 's' : ''} ⚠️` : ` para mañana ⏰`),
+      corto(suyos.join(' · ')), tarde ? 'atrasado' : 'vence', 'objetivos');
+  }
+  else if (tabla === 'ldsa_goals') {
     if (op === 'INSERT' && filas.length > 1)
       di(todosMenos(filas[0].n.creado_por), 'Nuevo objetivo para todos', corto(filas[0].n.texto), 'g' + filas[0].n.id, 'objetivos');
     else for (const { n } of filas) {

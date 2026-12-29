@@ -49,6 +49,7 @@ input:focus,select:focus,textarea:focus{border-color:#3399ff;outline:1px solid #
 a{color:#0645ad}a:visited{color:#551a8b}
 ol,ul{list-style:none;margin:0;padding:0}
 .x{margin-inline-start:auto;min-height:28px;padding:0 9px;font-size:14px}
+.x+.x,#goals .x,#done .x{margin-inline-start:0}#goals [data-no],#done [data-no]{margin-inline-start:auto}
 .x.arm{color:#fff;border-color:#8b1a0a;background:linear-gradient(#e8735b,#c0391b)}
 #chat{position:relative}
 #entries{height:min(62vh,640px);overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;padding:10px;background:#f4f8fc;border:1px solid #7a7a7a}
@@ -94,7 +95,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 #ctx{display:flex;gap:8px;align-items:center;font-size:14px}#ctx span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #adj{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;max-height:96px;overflow-y:auto}#adj span{display:flex;gap:6px;align-items:center;max-width:100%;padding:2px 2px 2px 8px;background:#ffffe1;border:1px solid #999}
 #adj i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#adj button{flex:none}
-.para{display:flex;gap:8px;align-items:center}.para input{flex:1}
+.para{display:flex;gap:8px;align-items:center}.para input{flex:1}.row>.para{flex-basis:205px}
 #buscar{margin-bottom:8px}
 [hidden]{display:none!important}
 fieldset{margin:0;padding:4px 10px 8px;border:1px solid #aaa;display:flex;flex-wrap:wrap;gap:4px 16px}
@@ -164,8 +165,9 @@ small{color:#444;font-size:13px}
 @media(max-width:480px){
  #entries li{max-width:92%}
  #goals label,#done label{flex-basis:100%}
- #goals small,#done small{flex:1 1 70px;order:1}#goals button,#done button{order:2}
+ #goals small,#done small{flex:1 1 130px;order:1}#goals button,#done button{order:2}
 }
+@media(max-width:380px){#goals small,#done small{flex-basis:100%}}
 @media(pointer:coarse){
  #fe small{display:none}
  button,input:not([type=checkbox]),select,#fe .row>textarea{min-height:42px}
@@ -227,7 +229,7 @@ small{color:#444;font-size:13px}
    <div class="body">
     <form id="fg">
      <input id="gtexto" required placeholder="Objetivo para la próxima reunión">
-     <div class="row"><select id="gquien" aria-label="Responsable"><option value="">Responsable: yo</option><option>Potus</option><option>Yittan</option><option>Ingrid</option><option value="Todos">Todos (uno a cada quien)</option></select><label class="para">Para el <input type="date" id="gpara"></label><button>Añadir</button></div>
+     <div class="row"><select id="gquien" aria-label="Responsable"><option value="">Responsable: yo</option><option>Potus</option><option>Yittan</option><option>Ingrid</option><option value="Todos">Todos (uno a cada quien)</option></select><label class="para">Para el <input type="date" id="gpara"></label><button id="anadir">Añadir</button><button type="reset" hidden>Cancelar</button></div>
     </form>
     <ul id="goals"></ul>
     <details id="hechos" hidden><summary></summary><ul id="done"></ul></details>
@@ -244,7 +246,7 @@ small{color:#444;font-size:13px}
       <label><input type="checkbox" name="aviso" value="60" checked>1 hora antes</label>
       <label><input type="checkbox" name="aviso" value="10">10 min antes</label>
      </fieldset>
-     <div><button id="agendar">Agendar</button></div>
+     <div><button id="agendar">Agendar</button> <button type="reset" hidden>Cancelar</button></div>
     </form>
     <ul id="meets"></ul>
    </div>
@@ -334,6 +336,7 @@ function renderNext(){
  $('npend').textContent=pend?`${pend} objetivo${pend>1?'s':''} pendiente${pend>1?'s':''} antes de esa reunión.`:'No quedan objetivos pendientes.';
 }
 const del=(k,id)=>`<button type="button" class="x" data-del="${k}:${esc(id)}" aria-label="Borrar">×</button>`;
+const lapiz=(k,id)=>`<button type="button" class="x" data-ed="${k}:${esc(id)}" aria-label="Editar" title="Editar">✎</button>`;
 const dia=s=>{const d=new Date(s);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const enlaces=s=>String(s).split(/(https?:\/\/[^\s<>"]+)/).map((p,i)=>i%2?`<a href="${esc(p)}" target="_blank" rel="noopener">${esc(p)}</a>`:esc(p)).join('');
 const archivo=f=>{const u=esc(fileUrl(f.path)),n=esc(f.name);
@@ -382,7 +385,21 @@ function renderChat(){
 
 // hecho = cerrado; fallido = se cerró sin cumplirse
 const objetivo=g=>{const late=!g.hecho&&g.para&&g.para<today(),m=mio(g.quien),no=g.hecho&&g.fallido;
- return `<li data-q="${esc(g.quien)}" class="${no?'fallido':g.hecho?'done':late?'late':''}"><label${m?'':` title="Solo ${esc(g.quien)} puede marcarlo"`}><input type="checkbox" data-g="${esc(g.id)}"${g.hecho&&!no?' checked':''}${m?'':' disabled'}><span>${esc(g.texto)}</span></label>${m?`<button type="button" data-no="${esc(g.id)}" aria-pressed="${!!no}">${no?'Reabrir':'No cumplido'}</button>`+del('goals',g.id):''}<small><b>${esc(g.quien||'equipo')}</b>${g.para?' · para el '+esc(fD(g.para)):''}${no?' · no cumplido':late?' · atrasado':''}</small></li>`};
+ return `<li data-q="${esc(g.quien)}" class="${no?'fallido':g.hecho?'done':late?'late':''}"><label${m?'':` title="Solo ${esc(g.quien)} puede marcarlo"`}><input type="checkbox" data-g="${esc(g.id)}"${g.hecho&&!no?' checked':''}${m?'':' disabled'}><span>${esc(g.texto)}</span></label>${m?`<button type="button" data-no="${esc(g.id)}" aria-pressed="${!!no}">${no?'Reabrir':'No cumplido'}</button>`+(g.hecho?'':lapiz('goals',g.id))+del('goals',g.id):''}<small><b>${esc(g.quien||'equipo')}</b>${g.para?' · para el '+esc(fD(g.para)):''}${no?' · no cumplido':late?' · atrasado':''}</small></li>`};
+// Editar un objetivo o una reunión usa el mismo formulario de crear
+const ed={goals:null,meetings:null},FORM={goals:'fg',meetings:'fm'};
+const local=d=>dia(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+function pintaEd(){
+ $('anadir').textContent=ed.goals?'Guardar':'Añadir';
+ $('agendar').textContent=ed.meetings?'Guardar '+titulo(ed.meetings):'Agendar LDSA #'+siguiente();
+ $('gquien').lastElementChild.disabled=!!ed.goals;
+ for(const k in FORM)$(FORM[k]).querySelector('[type=reset]').hidden=!ed[k]}
+function editarEn(k,x){
+ ed[k]=x;
+ if(k==='goals'){$('gtexto').value=x.texto;$('gquien').value=EQUIPO.includes(x.quien)?x.quien:'';$('gpara').value=x.para||''}
+ else{$('mcuando').value=local(new Date(x.cuando));for(const c of document.querySelectorAll('[name=aviso]'))c.checked=x.avisos.includes(+c.value)}
+ pintaEd();$(FORM[k]).scrollIntoView({block:'center'});$(k==='goals'?'gtexto':'mcuando').focus({preventScroll:true})}
+for(const k in FORM)$(FORM[k]).addEventListener('reset',()=>{ed[k]=null;setTimeout(render)}); // al guardar o cancelar
 let firma;
 function render(){
  if(!listo)return;
@@ -394,13 +411,13 @@ function render(){
   $('done').innerHTML=S.done.map(objetivo).join('');
   const past=S.meetings.filter(m=>!up.includes(m)).sort((a,b)=>new Date(b.cuando)-new Date(a.cuando)).slice(0,3);
   $('meets').innerHTML=[...up,...past].map(m=>{const u=up.includes(m);
-   return `<li class="${u?'':'past'}"><b>${esc(titulo(m))}</b><span>${esc(fD(m.cuando))}, ${esc(fT(m.cuando))}</span>${del('meetings',m.id)}${u?`<small>${m.avisos?'Aviso: '+esc(m.avisos.map(a=>AV[a]||a+' min').join(', '))+' antes · ':''}<a href="${esc(gcal(m))}" target="_blank" rel="noopener">Añadir a mi Google Calendar</a></small>`:''}</li>`}).join('')||'<li class="empty">Nada agendado.</li>';
+   return `<li class="${u?'':'past'}"><b>${esc(titulo(m))}</b><span>${esc(fD(m.cuando))}, ${esc(fT(m.cuando))}</span>${u?lapiz('meetings',m.id):''}${del('meetings',m.id)}${u?`<small>${m.avisos?'Aviso: '+esc(m.avisos.map(a=>AV[a]||a+' min').join(', '))+' antes · ':''}<a href="${esc(gcal(m))}" target="_blank" rel="noopener">Añadir a mi Google Calendar</a></small>`:''}</li>`}).join('')||'<li class="empty">Nada agendado.</li>';
  }
- $('agendar').textContent='Agendar LDSA #'+siguiente();
+ pintaEd();
  const c=$('mcuando');
  if(!c.value&&document.activeElement!==c&&S.meetings.length){ // propone una semana después de la última
   const d=new Date(Math.max(...S.meetings.map(m=>+new Date(m.cuando))));do d.setDate(d.getDate()+7);while(d<Date.now());
-  c.value=dia(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+  c.value=local(d)}
  // Un objetivo vence en la próxima reunión, salvo que se cambie o se quite la fecha
  const prox=up.find(m=>new Date(m.cuando)>Date.now());$('gpara').defaultValue=prox?dia(prox.cuando):'';
  renderNext();
@@ -489,11 +506,16 @@ const enviar=guard(async()=>{
 $('fe').addEventListener('submit',async e=>{
  e.preventDefault();if($('fe').dataset.busy)return;
  $('etexto').readOnly=true;await parar();await enviar(e);$('etexto').readOnly=false;$('etexto').focus()});
-$('fg').addEventListener('submit',guard(()=>{const q=$('gquien').value||quien();
+$('fg').addEventListener('submit',guard(()=>{
+ const g=ed.goals;if(g)return patch('goals',g.id,{texto:$('gtexto').value.trim(),quien:$('gquien').value||g.quien,para:$('gpara').value||null});
+ const q=$('gquien').value||quien();
  return add('goals',(q==='Todos'?EQUIPO:[q]).map(q=>({texto:$('gtexto').value.trim(),quien:q,para:$('gpara').value||null,creado_por:quien()})))}));
 $('fm').addEventListener('submit',guard(async()=>{
  const avisos=[...document.querySelectorAll('[name=aviso]:checked')].map(c=>+c.value),cuando=new Date($('mcuando').value).toISOString();
  if(!avisos.length)throw new Error('Elige al menos un recordatorio.');
+ const m=ed.meetings;
+ if(m){const movida=+new Date(cuando)!==+new Date(m.cuando); // con otra hora, los recordatorios vuelven a contar
+  await patch('meetings',m.id,{avisos,...movida&&{cuando,avisados:[]}});return say(titulo(m)+' actualizada.')}
  S.meetings=await api(T.meetings+'?select=*'); // por si alguien más acaba de agendar
  const numero=siguiente();await add('meetings',{cuando,numero,avisos,creado_por:quien()});say(`LDSA #${numero} agendada.`)}));
 
@@ -527,6 +549,8 @@ document.addEventListener('click',async e=>{
  if(no){const v=no.getAttribute('aria-pressed')!=='true';no.disabled=true;
   try{await patch('goals',no.dataset.no,{hecho:v,fallido:v});await load()}catch(err){say(err?.message||'No se pudo actualizar.',1)}
   no.disabled=false;return}
+ const lap=e.target.closest('[data-ed]');
+ if(lap){const [k,id]=lap.dataset.ed.split(':'),x=S[k].find(x=>x.id===id);return x&&editarEn(k,x)}
  const m=document.querySelector('.menu[open]'),a=e.target.closest('[data-act],[data-re]');
  if(m&&(a||!m.contains(e.target)))m.open=false;
  if(a){const {act,re,id}=a.dataset;
@@ -538,6 +562,7 @@ document.addEventListener('click',async e=>{
  const [k,id]=b.dataset.del.split(':'),fs=k==='entries'&&S.entries.find(x=>x.id===id)?.archivos||[];
  try{await api(T[k]+'?id=eq.'+encodeURIComponent(id),{method:'DELETE'});
   if(edita?.id===id)cancelar();
+  if(ed[k]?.id===id)$(FORM[k]).reset();
   if(fs.length)await fetch(SB+'/storage/v1/object/ldsa',{method:'DELETE',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({prefixes:fs.map(f=>f.path)})}).catch(()=>{}); // libera espacio
   await load()}catch(err){say(err?.message||'No se pudo borrar.',1)}});
 

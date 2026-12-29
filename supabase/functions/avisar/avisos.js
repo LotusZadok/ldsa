@@ -26,16 +26,18 @@ export function avisos({ tabla, op, filas }) {
   else if (tabla === 'ldsa_goals') {
     if (op === 'INSERT' && filas.length > 1)
       di(todosMenos(filas[0].n.creado_por), 'Nuevo objetivo para todos', corto(filas[0].n.texto), 'g' + filas[0].n.id, 'objetivos');
-    else for (const { n } of filas) {
+    else for (const { n, o } of filas) {
       const quien = n.quien || 'equipo', cuerpo = corto(n.texto), tag = 'g' + n.id;
       if (op === 'INSERT') for (const p of todosMenos(n.creado_por))
         di([p], p === n.quien ? `${n.creado_por || 'Alguien'} te puso un objetivo` : 'Nuevo objetivo de ' + quien, cuerpo, tag, 'objetivos');
+      else if (o.quien !== n.quien) { if (EQUIPO.includes(o.quien)) di([n.quien], `${o.quien} te pasó un objetivo`, cuerpo, tag, 'objetivos'); }
       else di(todosMenos(n.quien), !n.hecho ? `${quien} reabrió un objetivo` : n.fallido ? `${quien} no cumplió un objetivo ❌` : `${quien} cumplió un objetivo ✅`, cuerpo, tag, 'objetivos');
     }
   }
   if (tabla === 'ldsa_meetings') for (const { n, o, min } of filas) {
     const m = n ?? o, nombre = 'LDSA #' + m.numero, extra = { cuando: m.cuando };
     if (op === 'INSERT') di(todosMenos(m.creado_por), nombre + ' agendada', '', 'j' + m.id, 'reuniones', extra);
+    if (op === 'UPDATE') di(EQUIPO, nombre + ' cambió de hora', '', 'j' + m.id, 'reuniones', extra);
     if (op === 'DELETE') di(EQUIPO, nombre + ' se canceló', '', 'j' + m.id, 'reuniones', extra);
     if (op === 'RECORDAR') di(EQUIPO, `${nombre} ${falta(min)}`, 'En Discord.', 'j' + m.id, 'reuniones', extra);
   }

@@ -172,6 +172,18 @@ def pagina(pg):
     expect(pg.locator('#goals li')).to_have_count(5); expect(pg.locator('#gpara')).to_have_value(prox)
     assert DB['ldsa_goals'][-1]['para'] is None
 
+    # Editar un objetivo: solo los propios abiertos; cancelar no guarda; no crea otro
+    n = len(DB['ldsa_goals']); g = DB['ldsa_goals'][-1]; antes = dict(g)
+    expect(pg.locator('[data-ed="goals:g2"]')).to_have_count(0); expect(pg.locator('#done [data-ed]')).to_have_count(0)
+    lapiz = pg.locator(f'[data-ed="goals:{g["id"]}"]')
+    lapiz.click(); expect(pg.locator('#gtexto')).to_have_value('sin fecha'); expect(pg.locator('#gpara')).to_have_value('')
+    pg.fill('#gtexto', 'nada'); pg.click('#fg [type=reset]')
+    expect(pg.locator('#anadir')).to_have_text('Añadir'); expect(pg.locator('#gpara')).to_have_value(prox); assert g == antes
+    lapiz.click(); expect(pg.locator('#anadir')).to_have_text('Guardar')
+    pg.fill('#gtexto', 'con fecha'); pg.fill('#gpara', '2030-05-06'); pg.click('#anadir')
+    expect(pg.locator('#goals')).to_contain_text('con fecha'); expect(pg.locator('#anadir')).to_have_text('Añadir')
+    assert (g['texto'], g['para'], g['quien'], len(DB['ldsa_goals'])) == ('con fecha', '2030-05-06', 'Potus', n), g
+
     # Reuniones: siguiente número, una semana después, al menos un aviso
     expect(pg.locator('#agendar')).to_have_text('Agendar LDSA #11')
     for v in (1440, 60): pg.uncheck(f'[name=aviso][value="{v}"]')
@@ -183,6 +195,17 @@ def pagina(pg):
     dif = datetime.fromisoformat(r['cuando']) - datetime.fromisoformat(DB['ldsa_meetings'][0]['cuando'])
     assert abs(dif - timedelta(days=7)) < timedelta(hours=2), dif
     expect(pg.locator('#agendar')).to_have_text('Agendar LDSA #12')
+
+    # Editar una reunión: otra hora reinicia los recordatorios; solo cambiar recordatorios, no
+    r['avisados'] = [180]; hora = r['cuando']; lapiz = pg.locator(f'[data-ed="meetings:{r["id"]}"]')
+    lapiz.click(); expect(pg.locator('#agendar')).to_have_text('Guardar LDSA #11')
+    expect(pg.locator('[name=aviso][value="180"]')).to_be_checked(); expect(pg.locator('[name=aviso][value="60"]')).not_to_be_checked()
+    pg.check('[name=aviso][value="10"]'); pg.click('#agendar'); expect(pg.locator('#agendar')).to_have_text('Agendar LDSA #12')
+    assert sorted(r['avisos']) == [10, 180] and r['avisados'] == [180] and r['cuando'] == hora, r
+    lapiz.click(); pg.fill('#mcuando', '2030-05-06T19:30'); pg.click('#agendar')
+    expect(pg.locator('#meets')).to_contain_text('6 may')
+    assert r['avisados'] == [] and r['numero'] == 11 and len(DB['ldsa_meetings']) == 2, r
+    assert datetime.fromisoformat(r['cuando']).astimezone().strftime('%Y-%m-%dT%H:%M') == '2030-05-06T19:30'
 
     assert r['creado_por'] == DB['ldsa_goals'][-1]['creado_por'] == 'Potus'
 
@@ -228,7 +251,7 @@ def recordatorios(pg):
       const Utilities={formatDate:()=>'F'}, Session={getScriptTimeZone:()=>''};
       const UrlFetchApp={fetch:()=>({getContentText:()=>JSON.stringify(rs)})};
       const MailApp={sendEmail:(_,s)=>log.push(s.split(',')[0])};
-      const CalendarApp={getDefaultCalendar:()=>({createEvent:n=>(log.push('evento '+n),{getId:()=>'e'}),getEventById:()=>({deleteEvent:()=>log.push('evento borrado')})})};
+      const CalendarApp={getDefaultCalendar:()=>({createEvent:n=>(log.push('evento '+n),{getId:()=>'e'}),getEventById:()=>({getId:()=>'e',setTime:()=>log.push('evento movido'),deleteEvent:()=>log.push('evento borrado')})})};
       const revisar=eval('(()=>{'+src+';return revisar})()');
       const m=(id,numero,h)=>({id,numero,cuando:new Date(1e12+h*H).toISOString(),avisos:[1440,60]});
       rs=[m('a',11,48)]; revisar(); revisar();
@@ -236,10 +259,11 @@ def recordatorios(pg):
       t+=23*H; revisar(); revisar();
       t+=2*H; revisar();
       rs.push(m('b',12,49.5)); revisar(); revisar();
+      rs[1]=m('b',12,120); revisar(); revisar();
       rs.pop(); revisar(); revisar();
       return [log, props.ESTADO] }''', (AQUI / 'recordatorios.gs').read_text('utf-8'))
     assert r == [['evento LDSA #11', 'Recordatorio: LDSA #11', 'Recordatorio: LDSA #11',
-                  'evento LDSA #12', 'evento borrado', 'Cancelada: LDSA #12'], '{}'], r
+                  'evento LDSA #12', 'evento movido', 'Cambió de hora: LDSA #12', 'evento borrado', 'Cancelada: LDSA #12'], '{}'], r
 
 with sync_playwright() as p:
     pg = p.chromium.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']).new_page(viewport=dict(width=1200, height=900))

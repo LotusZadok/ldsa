@@ -25,6 +25,7 @@ test('objetivos', () => {
   assert.equal(t({ hecho: true }), 'Potus,Ingrid: Yittan cumplió un objetivo ✅');
   assert.equal(t({ hecho: true, fallido: true }), 'Potus,Ingrid: Yittan no cumplió un objetivo ❌');
   assert.equal(t({ hecho: false }), 'Potus,Ingrid: Yittan reabrió un objetivo');
+  assert.equal(t({ quien: 'Ingrid' }), 'Ingrid: Yittan te pasó un objetivo');
 });
 test('objetivos por vencer y atrasados: uno por persona', () => {
   const f = (quien, texto, tarde) => ({ n: { ...g, quien, texto }, tarde });
@@ -34,6 +35,7 @@ test('objetivos por vencer y atrasados: uno por persona', () => {
 });
 test('reuniones', () => {
   assert.deepEqual(ver('ldsa_meetings', 'INSERT', { n: r }), [['Potus,Yittan', 'LDSA #12 agendada', '']]);
+  assert.deepEqual(ver('ldsa_meetings', 'UPDATE', { n: r, o: r }), [['Potus,Yittan,Ingrid', 'LDSA #12 cambió de hora', '']]);
   assert.equal(ver('ldsa_meetings', 'DELETE', { o: r })[0][1], 'LDSA #12 se canceló');
   assert.equal(ver('ldsa_meetings', 'RECORDAR', { n: r, min: 1440 })[0][1], 'LDSA #12 es en 1 día');
   assert.equal(ver('ldsa_meetings', 'RECORDAR', { n: r, min: 0 })[0][1], 'LDSA #12 empieza ahora');

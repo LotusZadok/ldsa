@@ -30,13 +30,24 @@ function revisar() {
       const inicio = +new Date(m.cuando);
       if (inicio <= ahora) continue;
       const vencidos = m.avisos.filter(a => ahora >= inicio - a * 60000);
+      const nombre = 'LDSA #' + m.numero, fin = new Date(inicio + 3600000);
+      const crear = () => CalendarApp.getDefaultCalendar().createEvent(nombre, new Date(inicio), fin,
+        { description: 'En Discord.', guests: correos, sendInvites: true });
       if (!estado[m.id]) {
-        const nombre = 'LDSA #' + m.numero;
-        const ev = CalendarApp.getDefaultCalendar().createEvent(nombre, new Date(inicio), new Date(inicio + 3600000),
-          { description: 'En Discord.', guests: correos, sendInvites: true });
+        const ev = crear();
         // La invitación ya avisa: no repetir los recordatorios cuya hora pasó antes de agendar.
         estado[m.id] = { ev: ev.getId(), inicio, nombre, enviados: vencidos };
         guardar();
+        continue;
+      }
+      if (estado[m.id].inicio !== inicio) { // le cambiaron la hora en la página
+        const antes = estado[m.id].inicio;
+        let ev = CalendarApp.getDefaultCalendar().getEventById(estado[m.id].ev);
+        if (ev) ev.setTime(new Date(inicio), fin); else ev = crear(); // quizá la borraron a mano
+        estado[m.id] = { ev: ev.getId(), inicio, nombre, enviados: vencidos };
+        guardar();
+        MailApp.sendEmail(correos, 'Cambió de hora: ' + nombre + ', ' + fecha(inicio),
+          nombre + ' pasó del ' + fecha(antes) + ' al ' + fecha(inicio) + ', en Discord.');
         continue;
       }
       const st = estado[m.id], faltan = vencidos.filter(a => !st.enviados.includes(a));

@@ -120,9 +120,11 @@ end $$;
 create or replace trigger ldsa_cambio after update on public.ldsa_entries for each row
   when (old.reacciones is distinct from new.reacciones) execute function public.ldsa_cambio();
 create or replace trigger ldsa_cambio after update on public.ldsa_goals for each row
-  when ((old.hecho, old.fallido) is distinct from (new.hecho, new.fallido)) execute function public.ldsa_cambio();
+  when ((old.hecho, old.fallido, old.quien) is distinct from (new.hecho, new.fallido, new.quien)) execute function public.ldsa_cambio();
 create or replace trigger ldsa_cambio after delete on public.ldsa_meetings for each row
   when (old.cuando > now()) execute function public.ldsa_cambio();
+create or replace trigger ldsa_movida after update on public.ldsa_meetings for each row
+  when (old.cuando <> new.cuando and new.cuando > now()) execute function public.ldsa_cambio();
 
 -- Recordatorios de reunión: los mismos del correo, más uno al empezar (0). Si llega más de 10 min tarde, no se manda.
 create or replace function public.ldsa_recordar()

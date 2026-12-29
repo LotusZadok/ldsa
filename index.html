@@ -97,6 +97,11 @@ ol,ul{list-style:none;margin:0;padding:0}
 #adj i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#adj button{flex:none}
 .para{display:flex;gap:8px;align-items:center}.para input{flex:1}.row>.para{flex-basis:205px}
 #buscar{margin-bottom:8px}
+#fijos{margin-bottom:6px;background:#ffffe1;border:1px solid #999;font-size:14px}
+#fijos summary{cursor:pointer;padding:6px 10px;font-weight:bold}
+#fijos ol{max-height:clamp(56px,60vh - 180px,30vh);overflow-y:auto;overscroll-behavior:contain}
+#fijos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:6px 8px;border-top:1px dashed #9a9a9a;border-inline-start:5px solid var(--c)}
+#fijos b{color:var(--t)}#fijos p{margin:0;white-space:pre-wrap;grid-column:1}#fijos .x{grid-area:1/2/span 3;align-self:start}
 [hidden]{display:none!important}
 fieldset{margin:0;padding:4px 10px 8px;border:1px solid #aaa;display:flex;flex-wrap:wrap;gap:4px 16px}
 fieldset label{display:flex;gap:6px;align-items:center;min-height:30px}
@@ -197,6 +202,7 @@ small{color:#444;font-size:13px}
   <div class="bar"><h2>Bitácora.txt - Bloc de notas</h2><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="body">
    <input type="search" id="buscar" placeholder="Buscar en la bitácora…" aria-label="Buscar en la bitácora">
+   <details id="fijos" hidden><summary></summary><ol></ol></details>
    <div id="chat">
     <ol id="entries" tabindex="0" aria-label="Mensajes"><li class="empty" data-k="vacio">Cargando…</li></ol>
     <button type="button" id="nuevos" hidden>↓ Mensajes nuevos</button>
@@ -279,7 +285,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const asDate=s=>new Date(s.length==10?s+'T12:00':s);
 const fD=s=>asDate(s).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
 const fT=s=>asDate(s).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
-const S={entries:[],goals:[],done:[],meetings:[]};
+const S={entries:[],fijos:[],goals:[],done:[],meetings:[]};
 const EQUIPO=[...$('quien').options].map(o=>o.value);
 let msgT;
 const say=(t,keep)=>{$('msg').textContent=t;clearTimeout(msgT);if(t&&!keep)msgT=setTimeout(()=>$('msg').textContent='',4000)};
@@ -308,14 +314,15 @@ async function load(){
  const n=++seq;cargando++;
  const q=$('buscar').value.trim();
  try{
-  const [e,g,h,m]=await Promise.all([
+  const [e,g,h,m,p]=await Promise.all([
    api(T.entries+`?select=*&order=creado.desc&limit=${lim}`+(q?'&texto=ilike.'+encodeURIComponent('*'+q+'*'):'')),
    api(T.goals+'?select=*&hecho=is.false'),
    api(T.goals+'?select=*&hecho=is.true&order=creado.desc&limit=20'),
-   api(T.meetings+'?select=*')]);
+   api(T.meetings+'?select=*'),
+   api(T.entries+'?select=*&fijado=not.is.null&order=fijado.desc')]);
   if(n!==seq)return;
   if(fallo){fallo=0;say('')}
-  listo=1;Object.assign(S,{entries:e.reverse(),goals:g,done:h,meetings:m});render()}
+  listo=1;Object.assign(S,{entries:e.reverse(),goals:g,done:h,meetings:m,fijos:p});render()}
  catch(err){if(n===seq){fallo=1;say('No se pudo cargar: '+err.message,1)}}
  finally{cargando--}}
 
@@ -349,8 +356,8 @@ function mensaje(e,sigue){
  const id=esc(e.id),act=(x,t)=>`<button type="button" data-act="${x}" data-id="${id}">${t}</button>`;
  const re=(em,t,c='')=>`<button type="button" data-re="${esc(em)}" data-id="${id}"${c}>${t}</button>`;
  const rs=Object.entries(e.reacciones||{}).filter(([,q])=>q.length).map(([em,q])=>re(em,esc(em)+' '+q.length,` class="${q.includes(quien())?'yo':''}" title="${esc(q.join(', '))}"`)).join('');
- return `<li data-q="${esc(e.autor)}" class="${e.autor===quien()?'yo':''}${sigue?' sigue':''}"><div class="meta"><b>${esc(e.autor||'alguien')}</b><span>${esc(fT(e.creado))}${e.editado?' · editado':''}${e.fecha&&e.fecha!==dia(e.creado)?' · sobre el '+esc(fD(e.fecha)):''}</span>`
- +`<details class="menu" name="menu"><summary aria-label="Opciones del mensaje">⋯</summary><div class="acc">${EMO.map(x=>re(x,x)).join('')}</div><div class="acc">${act('responder','Responder')}${e.texto?act('copiar','Copiar'):''}${mio(e.autor)?act('editar','Editar')+del('entries',e.id):''}</div></details></div>`
+ return `<li data-q="${esc(e.autor)}" class="${e.autor===quien()?'yo':''}${sigue?' sigue':''}"><div class="meta"><b>${esc(e.autor||'alguien')}</b><span>${esc(fT(e.creado))}${e.editado?' · editado':''}${e.fecha&&e.fecha!==dia(e.creado)?' · sobre el '+esc(fD(e.fecha)):''}</span>${e.fijado?'<i title="Fijado">📌</i>':''}`
+ +`<details class="menu" name="menu"><summary aria-label="Opciones del mensaje">⋯</summary><div class="acc">${EMO.map(x=>re(x,x)).join('')}</div><div class="acc">${act('responder','Responder')}${e.texto?act('copiar','Copiar'):''}${mio(e.autor)?act('editar','Editar')+del('entries',e.id):''}${act('fijar',e.fijado?'Quitar 📌':'Fijar 📌')}</div></details></div>`
  +(e.cita?`<button type="button" class="cita" data-q="${esc(e.cita.autor)}" data-act="ir" data-id="${esc(e.cita.id)}"><b>${esc(e.cita.autor)}:</b> ${esc(e.cita.texto)}</button>`:'')
  +(e.texto?`<p>${enlaces(e.texto)}</p>`:'')
  +(e.archivos?.length?`<div class="files">${e.archivos.map(archivo).join('')}</div>`:'')
@@ -364,6 +371,13 @@ function sync(ol,items){
   let n=old.get(k);
   if(n?._h!==html){const t=document.createElement('template');t.innerHTML=html;const m=t.content.firstElementChild;m.dataset.k=k;m._h=html;n?.replaceWith(m);n=m}
   if(ol.children[i]!==n)ol.insertBefore(n,ol.children[i]||null)})}
+
+// Fijados: completos arriba del chat, porque el original puede ser viejo y no estar cargado
+let fijos='';
+function renderFijos(){
+ const h=S.fijos.map(e=>`<li data-q="${esc(e.autor)}"><small><b>${esc(e.autor||'alguien')}</b> · ${esc(fD(e.creado))}</small><button type="button" class="x" data-act="fijar" data-id="${esc(e.id)}" aria-label="Quitar de fijados" title="Quitar de fijados">×</button>${e.texto?`<p>${enlaces(e.texto)}</p>`:''}${e.archivos?.length?`<p>${e.archivos.map(f=>`📎 <a href="${esc(fileUrl(f.path))}" target="_blank">${esc(f.name)}</a>`).join('\n')}</p>`:''}</li>`).join('');
+ $('fijos').hidden=!h;$('fijos').firstElementChild.textContent=`📌 Fijados (${S.fijos.length})`;
+ if(h!==fijos)$('fijos').lastElementChild.innerHTML=fijos=h}
 
 let alFondo=1,ultimo,viejos=0;
 const cerca=()=>{const o=$('entries');return o.scrollHeight-o.scrollTop-o.clientHeight<80};
@@ -403,7 +417,7 @@ for(const k in FORM)$(FORM[k]).addEventListener('reset',()=>{ed[k]=null;setTimeo
 let firma;
 function render(){
  if(!listo)return;
- renderChat();
+ renderFijos();renderChat();
  const up=upcoming(),f=JSON.stringify([S.goals,S.done,S.meetings,quien(),today(),up.length]);
  if(f!==firma){firma=f;
   $('goals').innerHTML=[...S.goals].sort((a,b)=>(a.para||'9').localeCompare(b.para||'9')).map(objetivo).join('')||'<li class="empty">Sin objetivos pendientes.</li>';
@@ -533,6 +547,7 @@ const ACC={
  ir(id){const n=[...$('entries').children].find(n=>n.dataset.k===id);if(!n)return say('Ese mensaje no está a la vista: usa «Ver anteriores».');
   n.scrollIntoView({block:'center'});n.classList.add('ver');setTimeout(()=>n.classList.remove('ver'),1500)},
  responder(id,e){cancelar();cita={id,autor:e.autor||'alguien',texto:(e.texto||'📎 '+e.archivos[0]?.name).slice(0,120)};ctx();$('etexto').focus()},
+ async fijar(id,e){await patch('entries',id,{fijado:e.fijado?null:new Date().toISOString()});await load()},
  async copiar(id,e){await navigator.clipboard.writeText(e.texto);say('Copiado.')},
  editar(id,e){cancelar();edita={id,borrador:$('etexto').value,archivos:e.archivos?.length};$('etexto').value=e.texto;ctx();$('etexto').focus()}};
 async function reaccionar(id,em){
@@ -555,7 +570,7 @@ document.addEventListener('click',async e=>{
  if(m&&(a||!m.contains(e.target)))m.open=false;
  if(a){const {act,re,id}=a.dataset;
   if($('fe').dataset.busy&&(act==='responder'||act==='editar'))return;
-  try{await(re?reaccionar(id,re):ACC[act](id,S.entries.find(x=>x.id===id)))}catch(err){say(err?.message||'No se pudo.',1)}
+  try{await(re?reaccionar(id,re):ACC[act](id,[...S.entries,...S.fijos].find(x=>x.id===id)))}catch(err){say(err?.message||'No se pudo.',1)}
   return}
  const b=e.target.closest('[data-del]');if(!b)return;
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='¿borrar?';setTimeout(()=>{b.classList.remove('arm');b.textContent='×'},3000);return}

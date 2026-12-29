@@ -23,7 +23,8 @@ create table if not exists public.ldsa_meetings(
 alter table public.ldsa_entries
   add column if not exists cita jsonb,
   add column if not exists editado timestamptz,
-  add column if not exists reacciones jsonb not null default '{}';
+  add column if not exists reacciones jsonb not null default '{}',
+  add column if not exists fijado timestamptz; -- cuándo se fijó arriba del chat
 alter table public.ldsa_entries drop constraint if exists ldsa_entries_texto_check;
 alter table public.ldsa_entries add constraint ldsa_entries_texto_check
   check (char_length(texto) <= 10000 and (texto <> '' or archivos <> '[]'));

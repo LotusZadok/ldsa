@@ -28,6 +28,7 @@ def supabase(route):
     t, p = DB[u.path.split('/')[-1]], dict(parse_qsl(u.query))
     filas = [f for f in t if ('id' not in p or f['id'] == p['id'][3:])
              and ('hecho' not in p or f['hecho'] == (p['hecho'] == 'is.true'))
+             and ('fijado' not in p or f.get('fijado'))
              and ('texto' not in p or p['texto'][7:-1].lower() in f['texto'].lower())]
     if q.method == 'GET':
         if p.get('order') == 'creado.desc': filas.sort(key=lambda f: f['creado'], reverse=True)
@@ -138,6 +139,21 @@ def pagina(pg):
     # Grabar, parar y descartar
     pg.click('#mic'); expect(pg.locator('#mic')).to_contain_text('⏹'); pg.wait_for_timeout(300); pg.click('#mic')
     pg.locator('#adj [data-quita]').click(); expect(pg.locator('#adj')).to_be_hidden()
+
+    # Fijar un mensaje ajeno: queda completo arriba aunque el original ya no esté cargado, y se quita desde ahí
+    ajeno.locator('summary').click(); ajeno.locator('text=Fijar').click()
+    expect(pg.locator('#fijos summary')).to_have_text('📌 Fijados (1)'); expect(ajeno.locator('.meta i')).to_have_text('📌')
+    DB['ldsa_entries'][0]['fijado'] = iso(ahora); DB['ldsa_entries'][0]['texto'] = 'viejo https://x.com/' + 'a' * 200
+    pg.evaluate("dispatchEvent(new Event('focus'))"); expect(pg.locator('#fijos li')).to_have_count(2)
+    pg.click('#fijos summary'); expect(pg.locator('#fijos li a')).to_be_visible()
+    for w, h in ((320, 568), (360, 640), (844, 390)):
+        pg.set_viewport_size(dict(width=w, height=h))
+        assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth&&fijos.scrollWidth<=fijos.clientWidth&&fe.getBoundingClientRect().bottom<=tabs.getBoundingClientRect().top"), f'fijados descuadran en {w}x{h}'
+        if len(sys.argv) > 1: pg.screenshot(path=sys.argv[1].replace('.png', f'-fij{w}.png'))
+    pg.set_viewport_size(dict(width=1200, height=900))
+    for n in (1, 0):
+        pg.locator('#fijos .x').first.click(); expect(pg.locator('#fijos li')).to_have_count(n)
+    expect(pg.locator('#fijos')).to_be_hidden(); assert not any(e.get('fijado') for e in DB['ldsa_entries'])
 
     # Búsqueda
     pg.fill('#buscar', 'mensaje 59')
